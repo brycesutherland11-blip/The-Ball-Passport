@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Admin · The Ball Passport</title>
 <meta name="robots" content="noindex, nofollow">
-<meta name="claude:search" content="Admin page for The Ball Passport. The owner signs in with an email code, then names balls and writes owner messages, adds new balls and courses, and edits or removes finds.">
+<meta name="claude:search" content="Admin page for The Ball Passport. The owner signs in with an email code, then names balls and writes owner messages, adds new balls and courses, and edits or removes finds, and removes courses.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
@@ -216,7 +216,7 @@ $('#finds').addEventListener('submit', async e => {
   try {
     await rest('finds?id=eq.' + encodeURIComponent(id), {method: 'PATCH', auth: true, headers: {Prefer: 'return=representation'}, body: JSON.stringify(body)})
       .then(r => { if (Array.isArray(r) && !r.length) throw new Error('no permission yet. Run supabase/003_admin_edits_finds.sql'); });
-    Object.assign(finds.find(f => String(f.id) === id), body); drawFinds();
+    Object.assign(finds.find(f => String(f.id) === id), body); drawFinds(); drawCourses();
     const n = $('#finds').querySelector(`[data-id="${id}"] .ok`); if (n) n.textContent = 'Saved';
   } catch (x) { ok.textContent = 'Not saved: ' + x.message; btn.disabled = false; }
 });
@@ -233,14 +233,27 @@ $('#finds').addEventListener('click', async e => {
   const item = b.closest('.item'), id = item.dataset.id, ok = item.querySelector('.ok');
   if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Tap again to delete for good'; return; }
   b.disabled = true; ok.textContent = 'Deleting…';
-  try { await rest('finds?id=eq.' + encodeURIComponent(id), {method: 'DELETE', auth: true}); finds = finds.filter(f => String(f.id) !== id); drawFinds(); drawBalls(); }
+  try { await rest('finds?id=eq.' + encodeURIComponent(id), {method: 'DELETE', auth: true}); finds = finds.filter(f => String(f.id) !== id); drawFinds(); drawBalls(); drawCourses(); }
   catch (x) { ok.textContent = 'Not deleted: ' + x.message; b.disabled = false; }
 });
 
 /* courses */
 function drawCourses(){
-  $('#courses').innerHTML = courses.map(c => `<div class="item"><div class="hd"><b>${esc(c.name)}</b><span class="meta">${esc(c.city || '')}${c.lat != null ? ` · ${c.lat}, ${c.lon}` : ' · no location'}</span></div></div>`).join('');
+  const used = finds.reduce((o, f) => (f.course_id && (o[f.course_id] = (o[f.course_id] || 0) + 1), o), {});
+  $('#courses').innerHTML = courses.map(c => `<div class="item" data-cid="${esc(c.id)}"><div class="hd"><b>${esc(c.name)}</b><span class="meta">${esc(c.city || '')}${c.lat != null ? ` · ${c.lat}, ${c.lon}` : ' · no location'}</span></div>
+    <div class="actions">${used[c.id] ? `<span class="meta">${used[c.id]} ${used[c.id] === 1 ? 'find' : 'finds'} logged here, so it can’t be deleted. Edit or delete those finds first.</span>` : '<button class="btn sm danger" type="button" data-cdel>Delete course</button>'}<span class="ok" role="status"></span></div></div>`).join('');
 }
+$('#courses').addEventListener('click', async e => {
+  const b = e.target.closest('[data-cdel]'); if (!b) return;
+  const item = b.closest('.item'), id = item.dataset.cid, ok = item.querySelector('.ok');
+  if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Tap again to delete for good'; return; }
+  b.disabled = true; ok.textContent = 'Deleting…';
+  try {
+    const r = await rest('courses?id=eq.' + encodeURIComponent(id), {method: 'DELETE', auth: true, headers: {Prefer: 'return=representation'}});
+    if (Array.isArray(r) && !r.length) throw new Error('no permission yet. Run supabase/004_admin_deletes_courses.sql');
+    courses = courses.filter(c => c.id !== id); drawCourses();
+  } catch (x) { ok.textContent = 'Not deleted: ' + (/foreign key/i.test(x.message) ? 'finds are logged at this course.' : x.message); b.disabled = false; }
+});
 $('#f-course').addEventListener('submit', async e => {
   e.preventDefault(); const ok = $('#c-ok');
   const name = $('#c-name').value.trim(); if (!name) { ok.textContent = 'Add a name.'; return; }
