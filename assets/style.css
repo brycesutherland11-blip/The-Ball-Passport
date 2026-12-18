@@ -439,3 +439,10 @@ ol.steps{list-style:none;padding:0;margin:0}
 .course-wrap .step{background:#E6DFCC}
 .course-wrap .steps{background:rgba(101,94,77,.22);border-color:rgba(101,94,77,.22)}
 .lg-side b{color:#655E4D}
+/* v7: sandier step boxes, tanned entry and ball cards, dark text */
+.course-wrap .step{background:#D9CFB8;color:#2C2E23;--muted:#3A3C2E}
+.course-wrap .steps{background:rgba(101,94,77,.3);border-color:rgba(101,94,77,.3)}
+.course-wrap .step .n{color:#655E4D}
+.course-wrap .fitem,.course-wrap .bcard{background:#BFB194;border-color:rgba(44,46,35,.18);color:#2C2E23;--muted:#33362A;--line:rgba(44,46,35,.2)}
+.course-wrap .fitem .meta,.course-wrap .bcard .muted,.course-wrap .bcard .trio span{color:#33362A}
+.course-wrap .bcard .trio b,.course-wrap .bcard h3,.course-wrap .fitem b,.course-wrap .fitem p{color:#1F2119}
