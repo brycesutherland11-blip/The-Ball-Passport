@@ -434,3 +434,8 @@ ol.steps{list-style:none;padding:0;margin:0}
 .herostamp{display:block!important;right:clamp(18px,8vw,160px);top:clamp(78px,13vh,150px);width:clamp(92px,16vw,220px)}
 @media(max-width:600px){.herostamp{top:74px;opacity:.85}.hero .copy{padding-top:190px}}
 .s-cup .eyebrow{color:#B9BFA3}.s-cup .eyebrow::after{background:rgba(232,227,211,.3)}
+/* v6: sand-parchment cards, bark ledger numbers */
+.course-wrap .fitem,.course-wrap .bcard{background:#E6DFCC;border-color:rgba(101,94,77,.22)}
+.course-wrap .step{background:#E6DFCC}
+.course-wrap .steps{background:rgba(101,94,77,.22);border-color:rgba(101,94,77,.22)}
+.lg-side b{color:#655E4D}
