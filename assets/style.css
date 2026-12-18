@@ -390,39 +390,46 @@ footer.site{background:light-dark(#2E4A2B,#1C2A1D)}
 .stop .yd{color:var(--green)}
 nav.main .btn{color:var(--on-green)}
 
-/* v4: no yardages; a faint golf-hole outline runs behind the page; more parchment and sand */
-.home{background:#E8E3D3}
-.course-wrap{position:relative;background:linear-gradient(180deg,#E8E3D3 0%,#E2DCC9 28%,#DAD2BC 55%,#D5CCB4 80%,#CFC6AD 100%);overflow:hidden}
-.course{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
-.course-wrap>section{position:relative;z-index:1;background:transparent}
-.course .fw{fill:#B9BFA3;opacity:.34}
-.course .edge{fill:none;stroke:#878A73;stroke-width:1;opacity:.5}
-.course .rough{fill:none;stroke:#878A73;stroke-width:1;stroke-dasharray:2 7;stroke-linecap:round;opacity:.55}
-.course .stripe{fill:none;stroke:#E8E3D3;stroke-width:30;opacity:.22}
-.course .ct{fill:none;stroke:#655E4D;stroke-width:.8;opacity:.12}
-.course .tee{fill:#B9BFA3;stroke:#878A73;opacity:.6}
-.course .bk{fill:#EFEAD9;stroke:#CBC1AA;stroke-width:1.5;opacity:.95}
-.course .tr{fill:#B9BFA3;fill-opacity:.18;stroke:#878A73;stroke-width:1;stroke-opacity:.35}
-.course .fringe{fill:#B9BFA3;opacity:.4}
-.course .gr{fill:#B9BFA3;opacity:.7;stroke:#878A73;stroke-width:1}
+/* v5: banded palette sections are back; the golf-hole outline sits over the bands, under the content */
+.home{background:var(--bg)}
+.course-wrap{position:relative}
+.course{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+.course-wrap>section{position:relative}
+.course-wrap .wrap{position:relative;z-index:2}
+.course .fw{fill:#655E4D;opacity:.06}
+.course .edge{fill:none;stroke:#655E4D;stroke-width:1;opacity:.28}
+.course .rough{fill:none;stroke:#655E4D;stroke-width:1;stroke-dasharray:2 7;stroke-linecap:round;opacity:.3}
+.course .stripe{fill:none;stroke:#F2EFE6;stroke-width:26;opacity:.16}
+.course .ct{display:none}
+.course .tee{fill:none;stroke:#655E4D;opacity:.35}
+.course .bk{fill:#EEE8D7;stroke:#B3A98F;stroke-width:1;opacity:.85}
+.course .tr{fill:none;stroke:#655E4D;stroke-width:1;stroke-opacity:.22}
+.course .fringe{fill:#B9BFA3;opacity:.45}
+.course .gr{fill:#B9BFA3;stroke:#878A73;stroke-width:1}
 .course .cupdot{fill:#2C2E23}
 .course .pin{stroke:#655E4D;stroke-width:2}
 .course .flag{fill:#2E4A2B}
-.sec{padding:clamp(80px,11vw,140px) 0}
-#ledger{padding-bottom:clamp(220px,26vw,320px)}
+#ledger{padding-bottom:clamp(140px,16vw,200px)}
 .eyebrow{font-size:12px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:#655E4D;margin:0 0 14px;display:flex;align-items:center;gap:14px}
-.eyebrow::after{content:"";height:1px;width:48px;background:#CBC1AA}
+.eyebrow::after{content:"";height:1px;width:48px;background:currentColor;opacity:.35}
 .kicker{font-size:12px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:#655E4D;margin:0 0 18px}
-.course-wrap .fitem,.course-wrap .bcard,.course-wrap .step{background:color-mix(in srgb,#F6F3EA 88%,transparent);border:1px solid #D6CDB6;box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 12px 30px -24px rgba(44,46,35,.45)}
-.course-wrap .step{padding:26px 24px;border-radius:var(--r)}
-ol.steps{list-style:none;padding:0;margin:0;gap:14px;background:transparent;border:0;overflow:visible}
-.step .n{font-family:var(--serif);font-size:30px;line-height:1;color:#655E4D;background:none;border:0;width:auto;height:auto;display:block;margin-bottom:14px;font-weight:400}
-.course-wrap .muted{color:#5A5546}
-.course-wrap .big4{background:transparent;border-top:1px solid #BFB59B;border-bottom:1px solid #BFB59B;border-radius:0;gap:0}
-.course-wrap .big4 div{background:transparent;padding:34px 22px 30px;border-left:1px solid #BFB59B}
-.course-wrap .big4 div:first-child{border-left:0;padding-left:0}
-.course-wrap .big4 b{color:#2C2E23}
-@media(max-width:760px){.course-wrap .big4 div:nth-child(3){border-left:0;padding-left:0}.course-wrap .big4 div{border-top:1px solid #BFB59B}.course-wrap .big4 div:nth-child(-n+2){border-top:0}}
+/* clearer, softer cards */
+.course-wrap .fitem,.course-wrap .bcard{background:#FBF9F3;border:1px solid rgba(44,46,35,.1);border-radius:18px;box-shadow:0 14px 34px -22px rgba(44,46,35,.45)}
+.course-wrap .fitem{padding:18px 20px}
+ol.steps{list-style:none;padding:0;margin:0}
+.course-wrap .step{background:#FBF9F3;gap:6px}
+.step .n{font-family:var(--serif);font-size:34px;line-height:1;color:#878A73;background:none;border:0;width:auto;height:auto;display:block;margin-bottom:10px;font-weight:400}
+.course-wrap .step h3{font-size:30px}
+/* the ledger sits around the green */
+.ledger-head{text-align:center;display:grid;justify-items:center;margin-bottom:28px}
+.ledger-head .eyebrow::after{display:none}
+.ledger{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,420px) minmax(0,1fr);align-items:center;gap:clamp(16px,3vw,40px)}
+.lg-green{height:clamp(170px,17vw,220px)}
+.lg-side{display:grid;gap:28px}
+.lg-side:first-child{text-align:right}
+.lg-side b{display:block;font-family:var(--serif);font-weight:400;font-size:clamp(48px,6vw,72px);line-height:1;color:#2C2E23;font-variant-numeric:tabular-nums}
+.lg-side span{display:block;margin-top:6px;font-size:14px;color:#5A5546}
+@media(max-width:760px){.ledger{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.lg-green{grid-column:1/-1;grid-row:1;height:150px;width:min(300px,80%);justify-self:center}.lg-side,.lg-side:first-child{text-align:center}}
 /* the stamp returns, top right, at every width */
 .herostamp{display:block!important;right:clamp(18px,8vw,160px);top:clamp(78px,13vh,150px);width:clamp(92px,16vw,220px)}
 @media(max-width:600px){.herostamp{top:74px;opacity:.85}.hero .copy{padding-top:190px}}
