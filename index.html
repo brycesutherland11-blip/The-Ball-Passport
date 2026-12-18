@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The Ball Passport</title>
 <meta name="description" content="Find it. Scan it. Lose it. Golf balls with a QR code carry their own passport: scan one to see where it has been, leave a message and send it on.">
-<meta name="claude:search" content="Home page of The Ball Passport, a scavenger hunt on golf courses where balls carry QR codes. The page scrolls like playing down a golf hole, from a misty tee through fairway, bunker and green into the cup, in parchment, sand, olive, sage, bark and olivewood. Shows how it works, recent finds, balls in play, live totals and what is coming soon.">
+<meta name="claude:search" content="Home page of The Ball Passport, a scavenger hunt on golf courses where balls carry QR codes. Behind the content, a faint outline of a golf hole runs from tee to green down the page, in parchment, sand, olive, sage, bark and olivewood. Shows how it works, recent finds, balls in play, live totals and what is coming soon.">
 <meta name="theme-color" content="#2C2E23">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -13,20 +13,11 @@
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
 </head>
-<body>
+<body class="home">
 <script src="assets/config.js"></script>
 <script src="assets/app.js"></script>
 
 <header class="top" data-page="home"></header>
-
-<nav class="rail" aria-label="Down the hole" id="rail">
-  <a href="#tee"><span class="l">The tee · 412 yds</span><i></i></a>
-  <a href="#fairway"><span class="l">The fairway · 260 yds</span><i></i></a>
-  <a href="#bunker"><span class="l">The bunker · 120 yds</span><i></i></a>
-  <a href="#green"><span class="l">The green · 18 yds</span><i></i></a>
-  <a href="#lip"><span class="l">The lip · 1 ft</span><i></i></a>
-  <a href="#cup"><span class="l">In the cup</span><i></i></a>
-</nav>
 
 <main id="main">
   <div class="hero" id="tee">
@@ -62,79 +53,83 @@
     </svg>
     <div class="copy wrap">
       <div>
-        <div class="stop"><span>The tee</span><span class="ln"></span><span class="yd">412 yds</span></div>
+        <p class="kicker">Est. 2026 · Mississauga, Ontario</p>
         <h1>Find it. Scan it. <em style="white-space:nowrap">Lose it.</em></h1>
-        <p class="lede">Some golf balls carry a QR code and the words “Scan me.” Point your phone camera at one to see where it has been and read notes from the golfers who found it before you. Then leave your mark and send it on. No app to install.</p>
+        <p class="lede">A small number of golf balls now travel with a passport. Each carries a discreet code and the words “Scan me.” Should you find one, your phone will show where it has been and the notes left by those who found it before you. Sign its passport, then return it to play.</p>
         <div class="actions">
-          <a class="btn" href="journeys.html">Follow the journeys</a>
-          <a class="btn ghost" href="#fairway">Play the hole</a>
+          <a class="btn" href="journeys.html">View the journeys</a>
+          <a class="btn ghost" href="#how">How it works</a>
         </div>
       </div>
     </div>
-    <svg class="herostamp" role="img" aria-label="The Ball Passport stamp logo"><use href="#stamp"/></svg>
+    <svg class="herostamp" role="img" aria-label="The Ball Passport stamp"><use href="#stamp"/></svg>
     <div class="scanchip" id="chip" hidden aria-hidden="true">
       <svg width="46" height="46"><use href="#ball"/></svg>
       <div><b id="chip-t"></b><span id="chip-s"></span></div>
     </div>
   </div>
 
-  <section class="s-fairway" id="fairway">
+  <div class="course-wrap" id="coursewrap">
+  <svg class="course" id="course" aria-hidden="true" preserveAspectRatio="none"></svg>
+
+  <section class="sec" id="how">
     <div class="wrap">
-      <div class="stop reveal"><span>The fairway</span><span class="ln"></span><span class="yd">260 yds</span></div>
+      <p class="eyebrow reveal">The custom</p>
       <div class="sec-head reveal">
-        <h2>Every scan adds a line to the ball’s passport.</h2>
-        <p class="muted">Each ball has its own page. Anyone can scan it and read its story. Confirm your email once, log your find, and your stop becomes part of its journey. <a href="how-it-works.html">The full rules</a></p>
+        <h2>Every find becomes an entry in the ball’s passport.</h2>
+        <p class="muted">Each ball keeps its own page. Anyone may scan it and read its history. Confirm your email once, record where you found it, and your entry joins the record for good. <a href="how-it-works.html">The full particulars</a></p>
       </div>
-      <div class="steps reveal" id="steps"></div>
+      <ol class="steps reveal" id="steps"></ol>
     </div>
   </section>
 
-  <section class="s-bunker hill" id="bunker">
+  <section class="sec" id="recent">
     <div class="wrap">
-      <div class="stop reveal"><span>The bunker</span><span class="ln"></span><span class="yd">120 yds</span></div>
       <div class="split reveal" style="align-items:start">
         <div>
-          <h2>Recent finds</h2>
-          <p class="muted" style="margin-top:14px">On courses, at simulators and in the odd parking lot. This winter, every find counts wherever you are.</p>
+          <p class="eyebrow">The register</p>
+          <h2>Latest entries</h2>
+          <p class="muted" style="margin-top:14px">From fairways, simulator bays and the occasional car park. Through the winter, a find counts wherever it is made.</p>
         </div>
         <div class="feed" id="feed"><div class="skeleton"></div><div class="skeleton"></div></div>
       </div>
     </div>
   </section>
 
-  <section class="s-green hill" id="green">
+  <section class="sec" id="balls">
     <div class="wrap">
-      <div class="stop reveal"><span>The green</span><span class="ln"></span><span class="yd">18 yds</span></div>
+      <p class="eyebrow reveal">The collection</p>
       <div class="sec-head reveal">
-        <h2>Balls in play</h2>
-        <p class="muted">Tap a ball to open the same page a finder sees after scanning it. <a href="journeys.html">See every journey</a></p>
+        <h2>In circulation</h2>
+        <p class="muted">Select a ball to open the page its finder sees. <a href="journeys.html">All journeys</a></p>
       </div>
       <div class="balls reveal" id="ballcards"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
     </div>
   </section>
 
-  <section class="s-lip hill" id="lip">
+  <section class="sec" id="ledger">
     <div class="wrap">
-      <div class="stop reveal"><span>The lip</span><span class="ln"></span><span class="yd">1 ft</span></div>
-      <h2 class="reveal" style="margin-bottom:32px">So far, the balls have</h2>
+      <p class="eyebrow reveal">The ledger</p>
+      <h2 class="reveal" style="margin-bottom:32px">The season so far</h2>
       <div class="big4 reveal" id="totals">
-        <div><b>–</b><span>balls in play</span></div><div><b>–</b><span>finds logged</span></div><div><b>–</b><span>places visited</span></div><div><b>–</b><span>km travelled</span></div>
+        <div><b>–</b><span>balls in circulation</span></div><div><b>–</b><span>entries recorded</span></div><div><b>–</b><span>places visited</span></div><div><b>–</b><span>kilometres travelled</span></div>
       </div>
     </div>
   </section>
+  </div>
 
   <section class="s-cup" id="cup">
     <div class="wrap inner">
-      <div class="stop reveal"><span>In the cup</span><span class="ln"></span></div>
+      <p class="eyebrow reveal">Forthcoming</p>
       <div class="sec-head reveal">
-        <h2>Coming soon</h2>
-        <p class="muted">The first season is about getting balls moving. These come next.</p>
+        <h2>In due course</h2>
+        <p class="muted">The first season is about setting the balls in motion. What follows is in preparation.</p>
       </div>
       <div class="soon reveal" id="soonlist"></div>
       <div class="reveal" style="margin-top:72px;text-align:center;display:grid;justify-items:center;gap:20px">
         <svg width="72" height="72" style="color:#B9BFA3" aria-hidden="true"><use href="#fogball"/></svg>
-        <h2 style="max-width:640px">Found one? Scan it, then lose it somewhere new.</h2>
-        <a class="btn" href="how-it-works.html">How it works</a>
+        <h2 style="max-width:640px">Should you find one, sign it, and send it on.</h2>
+        <a class="btn" href="how-it-works.html">The particulars</a>
       </div>
     </div>
   </section>
@@ -147,30 +142,71 @@
 const {esc} = BP, $ = s => document.querySelector(s);
 
 const steps = [
-  ['Find a ball', 'Spot a ball marked with a QR code and “Scan me.” in the rough, a hedge, a hazard or a simulator bay.'],
-  ['Scan it', 'Open your phone camera and point it at the code. The ball’s page opens in your browser.'],
-  ['Read its story', 'See its name, a note from its owner, everywhere it has been found and how far it has travelled.'],
-  ['Leave your mark', 'Tap Log my find, say where you found it and leave a message for the next golfer.'],
-  ['Lose it again', 'Put it in your bag and play it at your next course, so it gets found by someone new.'],
-  ['Follow along', 'Bookmark the ball’s page to see where it turns up next and who finds it after you.']
+  ['Discover', 'A ball bearing a small code and the words “Scan me.” In the rough, beneath a hedge, or in a simulator bay.'],
+  ['Scan', 'Open your phone’s camera and hold it to the code. The ball’s page opens in your browser. No app required.'],
+  ['Read', 'Its name, a note from its owner, every place it has been found and the distance it has covered.'],
+  ['Sign', 'Record where you found it and leave a line for whoever finds it next.'],
+  ['Return to play', 'Keep it in your bag and play it at your next round, so that it may be found again.'],
+  ['Follow', 'Keep the page. You will see where it surfaces next, and who finds it after you.']
 ];
-$('#steps').innerHTML = steps.map((s, i) => `<div class="step"><span class="n">${i + 1}</span><h3>${s[0]}</h3><p class="muted">${s[1]}</p></div>`).join('');
+const roman = ['I', 'II', 'III', 'IV', 'V', 'VI'];
+$('#steps').innerHTML = steps.map((s, i) => `<li class="step"><span class="n">${roman[i]}</span><h3>${s[0]}</h3><p class="muted">${s[1]}</p></li>`).join('');
 
 const soon = [
-  ['i-star', 'Points and badges', 'Earn points for every find and collect stamps for new courses and long journeys.'],
-  ['i-gift', 'Prize balls', 'Some balls will carry a prize for the golfer who makes the lucky find.'],
-  ['i-dot', 'Monthly draw', 'Every valid find becomes an entry in a draw at the end of the month.'],
-  ['i-store', 'Branded balls', 'Local businesses will be able to put their name on a ball that travels.']
+  ['i-star', 'Points and distinctions', 'Recognition for regular finders, with a stamp for each new course and for the longer journeys.'],
+  ['i-gift', 'Prize balls', 'A few balls will carry a prize for the golfer fortunate enough to find them.'],
+  ['i-dot', 'The monthly draw', 'Each verified find will count as an entry in a draw held at the close of every month.'],
+  ['i-store', 'Club and partner balls', 'Clubs and local businesses will be able to send a ball of their own into circulation.']
 ];
-$('#soonlist').innerHTML = soon.map(s => `<div><svg aria-hidden="true"><use href="#${s[0]}"/></svg><span class="pill">Coming soon</span><h3>${s[1]}</h3><p class="muted small">${s[2]}</p></div>`).join('');
+$('#soonlist').innerHTML = soon.map(s => `<div><svg aria-hidden="true"><use href="#${s[0]}"/></svg><h3>${s[1]}</h3><p class="muted small">${s[2]}</p></div>`).join('');
 
 const grow = (g, n, y0, y1, len) => { let s = ''; for (let i = 0; i < n; i++) { const x = Math.random() * 1460 - 10, y = y0 + Math.random() * (y1 - y0), l = len * (.5 + Math.random()), b = (Math.random() - .5) * l * .6; s += `<path d="M${x.toFixed(1)} ${y.toFixed(1)}q${(b / 2).toFixed(1)} ${(-l / 2).toFixed(1)} ${b.toFixed(1)} ${(-l).toFixed(1)}"/>`; } g.innerHTML = s; };
 grow($('#grass'), 380, 780, 900, 38); grow($('#grassfront'), 130, 860, 920, 66);
 
-/* yardage rail follows the scroll */
-const stops = [...document.querySelectorAll('#rail a')], secs = stops.map(a => document.querySelector(a.getAttribute('href')));
-const mark = () => { let cur = 0; secs.forEach((s, i) => { if (s && s.getBoundingClientRect().top < innerHeight * .45) cur = i; }); stops.forEach((a, i) => a.toggleAttribute('aria-current', i === cur)); };
-addEventListener('scroll', () => requestAnimationFrame(mark), {passive: true}); mark();
+/* a faint outline of a golf hole, tee to green, drawn behind the page */
+const course = $('#course'), cw = $('#coursewrap');
+const drawCourse = () => {
+  const W = cw.clientWidth, H = cw.scrollHeight; if (!W || !H) return;
+  course.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const narrow = W < 760, fw = narrow ? W * .46 : Math.min(W * .3, 440);
+  // centre line wanders gently from the tee (top) to the green (bottom)
+  const cx = y => { const t = y / H; return W * (.5 + (narrow ? .14 : .2) * Math.sin(t * Math.PI * 1.6 + .5) * (1 - t * .5)); };
+  const N = 60, L = [], R = [], C = [];
+  for (let i = 0; i <= N; i++) {
+    const y = -20 + (H * .9 + 20) * i / N, w = fw * (.75 + .25 * Math.sin(i / N * Math.PI * 2.3 + 1)) * (i > N * .86 ? 1 - (i - N * .86) / (N * .14) * .35 : 1);
+    C.push([cx(y), y]); L.push([cx(y) - w / 2, y]); R.push([cx(y) + w / 2, y]);
+  }
+  const path = pts => 'M' + pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L');
+  const off = (pts, d) => pts.map(p => [p[0] + d, p[1]]);
+  const gy = H * .93, gx = cx(gy), grx = Math.min(fw * .62, 230), gry = grx * .5;
+  let out = `<path class="fw" d="${path(L)}L${path(R.slice().reverse()).slice(1)}Z"/>`;
+  out += `<path class="rough" d="${path(off(L, -fw * .28))}"/><path class="rough" d="${path(off(R, fw * .28))}"/>`;
+  out += `<path class="edge" d="${path(L)}"/><path class="edge" d="${path(R)}"/>`;
+  out += `<path class="stripe" d="${path(C)}"/>`;
+  // contour hairlines across the land
+  for (let k = 1; k < 7; k++) { const y0 = H * k / 7; let d = ''; for (let x = -20; x <= W + 20; x += 40) d += (x < 0 ? 'M' : 'L') + x + ' ' + (y0 + 26 * Math.sin(x / 210 + k * 1.7)).toFixed(1); out += `<path class="ct" d="${d}"/>`; }
+  // tee boxes
+  const ty = H * .015; out += `<rect class="tee" x="${(cx(ty) - 34).toFixed(1)}" y="${ty.toFixed(1)}" width="68" height="26" rx="3"/>`;
+  // bunkers, set beside the fairway
+  [[.3, 1], [.55, -1], [.76, 1], [.955, -1]].forEach(([t, side], i) => {
+    const y = H * t, x = cx(y) + side * (fw / 2 + 14), rx = 46 + i * 6, ry = 18 + i * 2;
+    out += `<path class="bk" d="M${x - rx} ${y}c${rx * .3} ${-ry * 1.3} ${rx * 1.7} ${-ry * 1.2} ${rx * 2} ${-ry * .1}s${-rx * .5} ${ry * 1.4} ${-rx * 1.1} ${ry * .9}S${x - rx * 1.1} ${y + ry * .4} ${x - rx} ${y}Z"/>`;
+  });
+  // stands of trees along the margins
+  let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  for (let y = 120; y < H * .88; y += narrow ? 260 : 170) {
+    [-1, 1].forEach(side => {
+      const edge = cx(y) + side * (fw / 2 + fw * .45), n = 2 + Math.floor(rnd() * 3);
+      for (let j = 0; j < n; j++) { const x = edge + side * (rnd() * 70), yy = y + rnd() * 90, r = 9 + rnd() * 11; if (x > -30 && x < W + 30) out += `<circle class="tr" cx="${x.toFixed(1)}" cy="${yy.toFixed(1)}" r="${r.toFixed(1)}"/>`; }
+    });
+  }
+  // the green, with pin and cup
+  out += `<ellipse class="fringe" cx="${gx}" cy="${gy}" rx="${grx + 18}" ry="${gry + 12}"/><ellipse class="gr" cx="${gx}" cy="${gy}" rx="${grx}" ry="${gry}"/>`;
+  const px = gx + grx * .18, py = gy + gry * .1;
+  out += `<ellipse class="cupdot" cx="${px}" cy="${py}" rx="5" ry="2.5"/><path class="pin" d="M${px} ${py}V${py - 70}"/><path class="flag" d="M${px} ${py - 70}l30 8-30 9z"/>`;
+  course.innerHTML = out;
+};
+new ResizeObserver(drawCourse).observe(cw); drawCourse();
 
 (async () => {
   try {
@@ -184,7 +220,7 @@ addEventListener('scroll', () => requestAnimationFrame(mark), {passive: true}); 
         <b>${esc(f.username)}</b> found <b>${esc(BP.label(named(f.ball_code)))}</b>
         <div class="meta">${esc(BP.placeName(f, courses))}${f.hole ? ', hole ' + f.hole : ''} · ${BP.ago(f.created_at)}</div>
         ${f.message ? `<p>“${esc(f.message)}”</p>` : ''}</div></a>`).join('')
-      : '<p class="muted">No finds yet. The first ones go out soon.</p>';
+      : '<p class="muted">No entries yet. The first balls go out shortly.</p>';
 
     const withFinds = balls.filter(b => byBall[b.code]).sort((a, b) => byBall[b.code].length - byBall[a.code].length).slice(0, 6);
     $('#ballcards').innerHTML = withFinds.length ? withFinds.map(b => {
@@ -193,7 +229,7 @@ addEventListener('scroll', () => requestAnimationFrame(mark), {passive: true}); 
         <div class="top"><svg aria-hidden="true"><use href="#ball"/></svg><div><h3>${esc(BP.label(b))}</h3><div class="small muted">${esc(b.code)} · last seen ${BP.ago(last.created_at)}</div></div></div>
         <div class="small muted">Last seen at ${esc(BP.placeName(last, courses))}</div>
         <div class="trio"><div><b>${s.finds}</b><span>finds</span></div><div><b>${s.places}</b><span>places</span></div><div><b>${Math.round(s.km)}</b><span>km</span></div></div></a>`;
-    }).join('') : '<p class="muted">The first balls are on their way out. Check back soon.</p>';
+    }).join('') : '<p class="muted">The first balls are being prepared for play.</p>';
 
     let km = 0; const places = new Set();
     Object.values(byBall).forEach(fs => { km += BP.stats(fs, courses).km; });
@@ -208,7 +244,7 @@ addEventListener('scroll', () => requestAnimationFrame(mark), {passive: true}); 
       $('#chip').hidden = false;
     }
   } catch (e) {
-    $('#feed').innerHTML = $('#ballcards').innerHTML = '<p class="muted">We couldn’t load the latest finds. Refresh the page to try again.</p>';
+    $('#feed').innerHTML = $('#ballcards').innerHTML = '<p class="muted">The register could not be loaded. Please refresh the page.</p>';
   }
 })();
 }

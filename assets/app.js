@@ -236,7 +236,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   const f = document.querySelector('footer.site');
   if (f) f.innerHTML = `<div class="wrap"><div class="cols">
-      <div class="foot-brand"><svg class="bigstamp" role="img" aria-label="The Ball Passport stamp logo"><use href="#stamp"/></svg><p class="muted small">Every golf ball has a story. Find it, scan it, leave your mark, and send it on its next adventure.</p></div>
+      <div class="foot-brand"><svg class="bigstamp" role="img" aria-label="The Ball Passport stamp logo"><use href="#stamp"/></svg><p class="muted small">Every golf ball has a story. Find it, sign its passport, and send it on.</p></div>
       <nav aria-label="Footer"><a href="./">Home</a><a href="how-it-works.html">How it works</a><a href="journeys.html">Journeys</a><a href="about.html">About</a></nav>
     </div><p class="muted small" style="margin-top:28px">Made in Mississauga, Ontario</p></div>`;
   // gentle reveal on scroll

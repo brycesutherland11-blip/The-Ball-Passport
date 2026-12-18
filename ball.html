@@ -126,7 +126,7 @@ const render = (highlight) => {
     <div class="id">${ball.name ? esc(ball.code) : 'A Ball Passport ball'}</div>
   </div>
   ${ball.owner_message ? `<div class="owner"><q>${esc(ball.owner_message)}</q><div class="by">From ${esc(ball.owner_name || 'its owner')}</div></div>`
-    : `<div class="owner"><q>Every golf ball has a story. This one is just getting started.</q><div class="by">The Ball Passport</div></div>`}
+    : `<div class="owner"><q>Every golf ball has a story. This one is only beginning.</q><div class="by">The Ball Passport</div></div>`}
   <div class="stats"><div><b>${s.finds}</b><span>times found</span></div><div><b>${s.places}</b><span>places</span></div><div><b>${Math.round(s.km)}</b><span>km travelled</span></div></div>
   <div class="block"><h2>The journey</h2>
     ${finds.length ? `<p class="muted small">Every place it has turned up, in order.</p>${routeSvg()}
@@ -140,7 +140,7 @@ const render = (highlight) => {
     <div class="msgs">${finds.filter(f => f.message).reverse().map(f => `<div class="msg"><p>${esc(f.message)}</p><div class="who">${esc(f.username)} · ${esc(BP.placeName(f, courses))}${f.hole ? ', hole ' + f.hole : ''} · ${BP.ago(f.created_at)}</div></div>`).join('') || '<p class="muted">No notes yet. Leave the first one.</p>'}</div>
   </div>
   <a class="backlink" href="./"><svg width="22" height="22" style="color:var(--green)" aria-hidden="true"><use href="#fogball"/></svg>What is The Ball Passport?</a>
-  <div class="dock"><div class="in"><button class="btn" type="button" id="logbtn"><svg aria-hidden="true"><use href="#i-pin"/></svg>Log my find</button><span class="small muted">Then put it in your bag and lose it somewhere new.</span></div></div>`;
+  <div class="dock"><div class="in"><button class="btn" type="button" id="logbtn"><svg aria-hidden="true"><use href="#i-pin"/></svg>Log my find</button><span class="small muted">Then return it to play at your next round.</span></div></div>`;
   $('#logbtn').addEventListener('click', openSheet);
 };
 
@@ -275,7 +275,7 @@ function showResult(row) {
     <svg class="stamped" width="132" height="132" style="color:var(--green)" aria-hidden="true"><use href="#stamp"/></svg>
     <h2 style="font-size:40px">Stamped.</h2>
     <p class="muted">You are find number ${finds.length} for ${esc(BP.label(ball))}. It has now been to ${s.places} ${s.places === 1 ? 'place' : 'places'} and travelled ${Math.round(s.km)} km.</p>
-    <div class="playon"><svg width="40" height="40" style="color:#C9C98F" aria-hidden="true"><use href="#i-bag"/></svg><h3>Now lose it again.</h3><p style="margin-top:8px;color:#B3B8A4">Put it in your bag and play it at the next course you visit, so someone new can find it.</p></div>
+    <div class="playon"><svg width="40" height="40" style="color:#C9C98F" aria-hidden="true"><use href="#i-bag"/></svg><h3>Now send it on.</h3><p style="margin-top:8px;color:#B3B8A4">Keep it in your bag and play it at your next round, so that someone new may find it.</p></div>
     <button class="btn" type="button" id="done" style="width:100%">See the ball’s journey</button>
   </div>`;
   form.reset(); gps = null; $('#gpsnote').textContent = ''; delete form.dataset.touched;

@@ -18,8 +18,8 @@
 <script src="assets/app.js"></script>
 <header class="top" data-page="journeys"></header>
 <div class="pagehead"><svg class="fogmark" aria-hidden="true"><use href="#fogball"/></svg><div class="wrap" style="position:relative">
-  <div class="stop"><span>Journeys</span><span class="ln"></span></div>
-  <h1>Where the balls have been.</h1><p class="lede">Every ball in play, with how often it has been found, how many places it has visited and how far it has travelled.</p></div></div>
+  <p class="eyebrow">Journeys</p>
+  <h1>Where the balls have been.</h1><p class="lede">Every ball in circulation: how often it has been found, the places it has visited and the distance it has covered.</p></div></div>
 
 <section class="s-fairway" style="padding-top:clamp(40px,6vw,72px)">
   <div class="wrap">
@@ -33,7 +33,7 @@
 </section>
 <section class="s-green hill">
   <div class="wrap split" style="align-items:start">
-    <div><div class="stop"><span>Finders</span><span class="ln"></span></div><h2>Top finders</h2><p class="muted" style="margin-top:14px">Golfers with the most finds logged. Usernames only.</p></div>
+    <div><p class="eyebrow">Finders</p><h2>Most entries</h2><p class="muted" style="margin-top:14px">Finders with the most entries recorded. Names as signed.</p></div>
     <div class="board" id="board"><div class="skeleton"></div></div>
   </div>
 </section>
@@ -46,8 +46,8 @@ const draw = (by) => {
   const r = rows.slice().sort((a, b) => by === 'km' ? b.s.km - a.s.km : by === 'finds' ? b.s.finds - a.s.finds : (b.last || '').localeCompare(a.last || ''));
   $('#all').innerHTML = r.length ? r.map(({b, s, lastPlace, last}) => `<a class="bcard" href="${BP.ballUrl(b.code)}">
     <div class="top"><svg aria-hidden="true"><use href="#ball"/></svg><div><h3>${esc(BP.label(b))}</h3><div class="small muted">${esc(b.code)}${last ? ' · last seen ' + BP.ago(last) : ' · not found yet'}</div></div></div>
-    <div class="small muted">${lastPlace ? 'Last seen at ' + esc(lastPlace) : esc(b.owner_message || 'Waiting for its first finder.')}</div>
-    <div class="trio"><div><b>${s.finds}</b><span>finds</span></div><div><b>${s.places}</b><span>places</span></div><div><b>${Math.round(s.km)}</b><span>km</span></div></div></a>`).join('') : '<p class="muted">No balls in play yet.</p>';
+    <div class="small muted">${lastPlace ? 'Last seen at ' + esc(lastPlace) : esc(b.owner_message || 'Awaiting its first finder.')}</div>
+    <div class="trio"><div><b>${s.finds}</b><span>finds</span></div><div><b>${s.places}</b><span>places</span></div><div><b>${Math.round(s.km)}</b><span>km</span></div></div></a>`).join('') : '<p class="muted">No balls in circulation yet.</p>';
 };
 document.querySelectorAll('[data-sort]').forEach(btn => btn.addEventListener('click', () => {
   document.querySelectorAll('[data-sort]').forEach(x => x.setAttribute('aria-pressed', x === btn)); draw(btn.dataset.sort);
@@ -61,7 +61,7 @@ document.querySelectorAll('[data-sort]').forEach(btn => btn.addEventListener('cl
     const by = {}; finds.forEach(f => { const k = f.username; by[k] = by[k] || {n: 0, p: new Set()}; by[k].n++; by[k].p.add(f.course_id || f.place_name || f.place_type); });
     const top = Object.entries(by).sort((a, b) => b[1].n - a[1].n).slice(0, 10);
     $('#board').innerHTML = top.length ? top.map(([u, v], i) => `<div><span class="r">${i + 1}</span><span><b>${esc(u)}</b><br><span class="f">${v.p.size} ${v.p.size === 1 ? 'place' : 'places'}</span></span><span></span><b>${v.n} ${v.n === 1 ? 'find' : 'finds'}</b></div>`).join('') : '<p class="muted">No finds yet.</p>';
-  } catch (e) { $('#all').innerHTML = '<p class="muted">We couldn’t load the balls. Refresh to try again.</p>'; }
+  } catch (e) { $('#all').innerHTML = '<p class="muted">The journeys could not be loaded. Please refresh the page.</p>'; }
 })();
 }
 </script>
