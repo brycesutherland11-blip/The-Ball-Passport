@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>You found a ball · The Ball Passport</title>
+<meta name="description" content="You found a Ball Passport golf ball. See where it has been, read notes from other finders and log your find.">
+<meta name="claude:search" content="The page a golfer sees after scanning a Ball Passport golf ball: its name, owner's note, times found, places, distance, a route map, its journey as a golf scorecard, notes from finders and a Log my find form.">
+<meta name="theme-color" content="#2E4A2B">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<script src="assets/config.js"></script>
+<script src="assets/app.js"></script>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="./" aria-label="The Ball Passport home"><svg class="stamp" style="color:var(--green)" aria-hidden="true"><use href="#stamp"/></svg><span>The Ball Passport</span></a>
+  </div>
+</header>
+
+<main id="main">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="sky1"/><stop offset="1" class="sky2"/></linearGradient>
+    <filter id="blur2"><feGaussianBlur stdDeviation="1.6"/></filter>
+  </defs></svg>
+  <div class="scan" id="scan"><div class="state"><div class="skeleton" style="width:100%;height:260px"></div></div></div>
+</main>
+
+<dialog class="sheet" id="sheet" aria-labelledby="sheet-title">
+  <div class="bar"><b id="sheet-title">Log my find</b><button class="iconbtn" type="button" id="close" aria-label="Close"><svg><use href="#i-x"/></svg></button></div>
+  <form class="body" id="findform" novalidate>
+    <fieldset>
+      <legend>Where did you find it?</legend>
+      <div class="seg">
+        <label><input type="radio" name="ptype" id="pt-course" value="course" checked><span><svg aria-hidden="true"><use href="#i-flag"/></svg>Golf course</span></label>
+        <label><input type="radio" name="ptype" id="pt-sim" value="simulator"><span><svg aria-hidden="true"><use href="#i-screen"/></svg>Simulator</span></label>
+        <label><input type="radio" name="ptype" id="pt-other" value="other"><span><svg aria-hidden="true"><use href="#i-pin"/></svg>Somewhere else</span></label>
+      </div>
+    </fieldset>
+
+    <div id="g-course" class="grp">
+      <label class="f">Course
+        <select class="t" id="f-course" name="f-course"></select>
+      </label>
+      <label class="f" id="g-othercourse" hidden>Course name<input class="t" id="f-othercourse" name="f-othercourse" maxlength="80" placeholder="e.g. Lionhead Golf Club"></label>
+      <fieldset>
+        <legend>Which hole? <span class="help">Optional</span></legend>
+        <div class="holes" id="holes"></div>
+      </fieldset>
+    </div>
+    <label class="f" id="g-place" hidden><span id="place-label">Where was it?</span>
+      <input class="t" id="f-place" name="f-place" maxlength="80">
+      <span class="err" id="place-err" hidden>Tell us roughly where you found it.</span>
+    </label>
+
+    <label class="toggle"><input type="checkbox" id="f-gps" name="f-gps" role="switch"><div><b>Add my location</b><span>Optional. Puts this find on the ball’s map and makes its distance more accurate. Shown publicly to about 100 m.</span><div class="gpsnote" id="gpsnote" role="status"></div></div></label>
+
+    <label class="f">Leave a message for the next finder <span class="help">Optional · up to 280 characters</span>
+      <textarea class="t" id="f-msg" name="f-msg" maxlength="280" placeholder="Found it under a pine on 7. Watch the bunker."></textarea>
+    </label>
+
+    <div class="fieldrow">
+      <label class="f"><span>Username <span class="req" aria-hidden="true">*</span></span>
+        <input class="t" id="f-user" name="f-user" autocomplete="nickname" maxlength="24" required aria-describedby="user-help user-err">
+        <span class="help" id="user-help">Shown on the ball’s page. Anything you like.</span>
+        <span class="err" id="user-err" hidden>Pick a username of 2 to 24 characters.</span>
+      </label>
+      <label class="f"><span>Email <span class="req" aria-hidden="true">*</span></span>
+        <input class="t" id="f-email" name="f-email" type="email" autocomplete="email" inputmode="email" required aria-describedby="email-help email-err">
+        <span class="help" id="email-help">Kept private. Never shown on the site.</span>
+        <span class="err" id="email-err" hidden>Enter an email like name@example.com.</span>
+      </label>
+    </div>
+    <p class="err" id="send-err" role="alert" hidden></p>
+    <button class="btn" type="submit" id="submit" style="min-height:56px">Log my find</button>
+  </form>
+  <div class="body" id="result" hidden></div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const {esc} = BP, $ = s => document.querySelector(s);
+const code = BP.normCode((location.pathname.match(/\/b\/([^/?#]+)/) || [])[1] || new URLSearchParams(location.search).get('id') || location.hash.slice(1));
+let ball = null, finds = [], courses = [];
+
+const routeSvg = () => {
+  const pts = finds.map(f => BP.point(f, courses)).filter(Boolean);
+  if (!pts.length) return '';
+  const lats = pts.map(p => p.lat), lons = pts.map(p => p.lon);
+  const mnLa = Math.min(...lats), mxLa = Math.max(...lats), mnLo = Math.min(...lons), mxLo = Math.max(...lons);
+  const W = 420, H = 220;
+  const px = v => 30 + (mxLo === mnLo ? .5 : (v - mnLo) / (mxLo - mnLo)) * (W - 200);
+  const py = v => 36 + (mxLa === mnLa ? .5 : 1 - (v - mnLa) / (mxLa - mnLa)) * (H - 72);
+  const xy = [], seen = {};
+  finds.forEach(f => { const p = BP.point(f, courses); if (p) xy.push([px(p.lon), py(p.lat), BP.placeName(f, courses)]); });
+  const path = xy.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+  const dots = xy.filter(p => { const k = Math.round(p[0]) + ',' + Math.round(p[1]); return !seen[k] && (seen[k] = 1); })
+    .map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="7" fill="var(--card)" stroke="var(--green)" stroke-width="2.5"/><text x="${p[0] + 13}" y="${p[1] + 5}">${esc(p[2].replace(/ Golf (Club|Course)$/, ''))}</text>`).join('');
+  const last = xy.at(-1);
+  return `<div class="route"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Map of the places this ball has been found, in order"><path d="${path}" fill="none" stroke="var(--olive)" stroke-width="2" stroke-dasharray="4 6" stroke-linecap="round"/>${dots}<circle cx="${last[0]}" cy="${last[1]}" r="12" fill="var(--brass)" opacity=".25"/><circle cx="${last[0]}" cy="${last[1]}" r="5" fill="var(--brass)"/></svg></div>`;
+};
+
+const render = (highlight) => {
+  const s = BP.stats(finds, courses), legs = BP.legs(finds, courses);
+  document.title = `${BP.label(ball)} · The Ball Passport`;
+  $('#scan').innerHTML = `
+  <div class="ballhero">
+    <svg class="bg" viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect width="400" height="300" fill="url(#sky)"/><path class="fh1" d="M0 200c80-14 160-8 240-12s120 0 160-4v116H0Z" filter="url(#blur2)"/><path class="fh2" d="M0 240c100-10 200-6 280-8s100 2 120 0v68H0Z"/><path class="fh3" opacity=".6" d="M0 270c120-6 260-2 400-6v36H0Z"/></svg>
+    <svg class="bigball" aria-hidden="true"><use href="#ball"/></svg>
+    <p class="small muted">You found</p>
+    <h1>${esc(BP.label(ball))}</h1>
+    <div class="id">${ball.name ? esc(ball.code) : 'A Ball Passport ball'}</div>
+  </div>
+  ${ball.owner_message ? `<div class="owner"><q>${esc(ball.owner_message)}</q><div class="by">From ${esc(ball.owner_name || 'its owner')}</div></div>`
+    : `<div class="owner"><q>Every golf ball has a story. This one is just getting started.</q><div class="by">The Ball Passport</div></div>`}
+  <div class="stats"><div><b>${s.finds}</b><span>times found</span></div><div><b>${s.places}</b><span>places</span></div><div><b>${Math.round(s.km)}</b><span>km travelled</span></div></div>
+  <div class="block"><h2>The journey</h2>
+    ${finds.length ? `<p class="muted small">Every place it has turned up, in order.</p>${routeSvg()}
+    <div class="card-sc" role="table" aria-label="Scorecard of finds">
+      <div class="sc-head" role="row"><span role="columnheader" style="text-align:center">Find</span><span role="columnheader">Where</span><span role="columnheader" style="text-align:center">Hole</span><span role="columnheader" style="text-align:right">Km</span></div>
+      ${finds.map((f, i) => `<div class="sc-row${highlight && i === finds.length - 1 ? ' new' : ''}" role="row"><span class="no" role="cell">${i + 1}</span><span class="c" role="cell"><b>${esc(BP.placeName(f, courses))}${f.place_type !== 'course' ? `<span class="kind">${BP.placeKind(f)}</span>` : ''}</b><span>${BP.fmtDate(f.created_at)} · ${esc(f.username)}</span></span><span class="h" role="cell">${f.hole ? `<i>${f.hole}</i>` : '<span class="muted">–</span>'}</span><span class="m" role="cell">${i === 0 ? 'Start' : legs[i] == null ? '–' : Math.round(legs[i])}</span></div>`).join('')}
+      <div class="sc-foot"><span>Total distance</span><span>${Math.round(s.km)}</span></div>
+    </div>` : `<p class="muted" style="margin-top:10px">Nobody has logged this ball yet. You could be its first stamp.</p>`}
+  </div>
+  <div class="block"><h2>Notes from finders</h2>
+    <div class="msgs">${finds.filter(f => f.message).reverse().map(f => `<div class="msg"><p>${esc(f.message)}</p><div class="who">${esc(f.username)} · ${esc(BP.placeName(f, courses))}${f.hole ? ', hole ' + f.hole : ''} · ${BP.ago(f.created_at)}</div></div>`).join('') || '<p class="muted">No notes yet. Leave the first one.</p>'}</div>
+  </div>
+  <a class="backlink" href="./"><svg width="22" height="22" style="color:var(--green)" aria-hidden="true"><use href="#fogball"/></svg>What is The Ball Passport?</a>
+  <div class="dock"><div class="in"><button class="btn" type="button" id="logbtn"><svg aria-hidden="true"><use href="#i-pin"/></svg>Log my find</button><span class="small muted">Then put it in your bag and lose it somewhere new.</span></div></div>`;
+  $('#logbtn').addEventListener('click', openSheet);
+};
+
+const showState = (title, text) => { $('#scan').innerHTML = `<div class="state"><svg width="96" height="96" aria-hidden="true"><use href="#ball"/></svg><h1 style="font-size:44px">${title}</h1><p class="muted">${text}</p><a class="btn" href="./">Go to The Ball Passport</a></div>`; };
+
+/* ---------- form ---------- */
+const sheet = $('#sheet'), form = $('#findform'), result = $('#result');
+let gps = null;
+$('#holes').innerHTML = Array.from({length: 18}, (_, i) => `<label><input type="radio" name="hole" id="hole-${i + 1}" value="${i + 1}"><span>${i + 1}</span></label>`).join('')
+  + `<label class="ns"><input type="radio" name="hole" id="hole-0" value="" checked><span>Not sure</span></label>`;
+
+const syncType = () => {
+  const t = form.ptype.value;
+  $('#g-course').hidden = t !== 'course';
+  $('#g-place').hidden = t === 'course';
+  $('#place-label').textContent = t === 'simulator' ? 'Which simulator or venue?' : 'Where was it?';
+  $('#f-place').placeholder = t === 'simulator' ? 'e.g. GolfTown sim bay, Mississauga' : 'e.g. Driving range, my garage, a parking lot';
+  $('#g-othercourse').hidden = !(t === 'course' && $('#f-course').value === '_other');
+};
+form.addEventListener('change', e => { if (['ptype', 'f-course'].includes(e.target.name)) syncType(); });
+
+$('#f-gps').addEventListener('change', e => {
+  const note = $('#gpsnote');
+  if (!e.target.checked) { gps = null; note.textContent = ''; return; }
+  if (!navigator.geolocation) { note.textContent = 'Your browser can’t share location. That’s fine, it’s optional.'; e.target.checked = false; return; }
+  note.textContent = 'Finding you…';
+  navigator.geolocation.getCurrentPosition(
+    p => { gps = {lat: +p.coords.latitude.toFixed(5), lon: +p.coords.longitude.toFixed(5)}; note.textContent = 'Location added.'; },
+    () => { gps = null; e.target.checked = false; note.textContent = 'We couldn’t get your location. You can still log the find without it.'; },
+    {enableHighAccuracy: true, timeout: 12000, maximumAge: 60000});
+});
+
+function openSheet() {
+  form.hidden = false; result.hidden = true; $('#sheet-title').textContent = 'Log my find';
+  const me = BP.remember.get();
+  if (me.user && !$('#f-user').value) $('#f-user').value = me.user;
+  if (me.email && !$('#f-email').value) $('#f-email').value = me.email;
+  const lastCourse = [...finds].reverse().find(f => f.course_id);
+  if (lastCourse && !form.dataset.touched) $('#f-course').value = lastCourse.course_id;
+  syncType(); sheet.showModal();
+}
+$('#close').addEventListener('click', () => sheet.close());
+sheet.addEventListener('click', e => { if (e.target === sheet) sheet.close(); });
+form.addEventListener('input', () => { form.dataset.touched = 1; });
+
+const setErr = (id, on) => { $('#' + id).hidden = !on; const inp = $('#' + id).closest('label')?.querySelector('input'); if (inp) on ? inp.setAttribute('aria-invalid', 'true') : inp.removeAttribute('aria-invalid'); };
+form.addEventListener('submit', async e => {
+  e.preventDefault();
+  const t = form.ptype.value, user = $('#f-user').value.trim(), email = $('#f-email').value.trim();
+  const place = t === 'course' ? ($('#f-course').value === '_other' ? $('#f-othercourse').value.trim() : '') : $('#f-place').value.trim();
+  const errs = [];
+  const bad = {
+    'place-err': t !== 'course' && !place,
+    'user-err': user.length < 2 || user.length > 24,
+    'email-err': !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+  };
+  for (const [k, v] of Object.entries(bad)) { setErr(k, v); if (v) errs.push(k); }
+  if (errs.length) { ({'place-err': $('#f-place'), 'user-err': $('#f-user'), 'email-err': $('#f-email')})[errs[0]].focus(); return; }
+
+  const row = {
+    ball_code: ball.code, place_type: t,
+    course_id: t === 'course' && $('#f-course').value !== '_other' ? $('#f-course').value : null,
+    place_name: place || null,
+    hole: t === 'course' && form.hole.value ? +form.hole.value : null,
+    lat: gps ? gps.lat : null, lon: gps ? gps.lon : null,
+    message: $('#f-msg').value.trim() || null, username: user, email
+  };
+  const btn = $('#submit'); btn.disabled = true; btn.textContent = 'Logging your find…'; $('#send-err').hidden = true;
+  try {
+    await BP.addFind(row);
+    BP.remember.set({user, email});
+    finds = await BP.finds(ball.code);
+    showResult(row);
+  } catch (err) {
+    $('#send-err').hidden = false; $('#send-err').textContent = 'We couldn’t save your find. Check your connection and try again.';
+  } finally { btn.disabled = false; btn.textContent = 'Log my find'; }
+});
+
+function showResult(row) {
+  const s = BP.stats(finds, courses);
+  form.hidden = true; result.hidden = false; $('#sheet-title').textContent = 'Find logged';
+  result.innerHTML = `<div class="res">
+    <svg class="stamped" width="132" height="132" style="color:var(--green)" aria-hidden="true"><use href="#stamp"/></svg>
+    <h2 style="font-size:40px">Stamped.</h2>
+    <p class="muted">You are find number ${finds.length} for ${esc(BP.label(ball))}. It has now been to ${s.places} ${s.places === 1 ? 'place' : 'places'} and travelled ${Math.round(s.km)} km.</p>
+    <div class="playon"><svg width="40" height="40" style="color:#C9C98F" aria-hidden="true"><use href="#i-bag"/></svg><h3>Now lose it again.</h3><p style="margin-top:8px;color:#B3B8A4">Put it in your bag and play it at the next course you visit, so someone new can find it.</p></div>
+    <button class="btn" type="button" id="done" style="width:100%">See the ball’s journey</button>
+  </div>`;
+  form.reset(); gps = null; $('#gpsnote').textContent = ''; delete form.dataset.touched;
+  $('#done').addEventListener('click', () => { sheet.close(); render(true); document.querySelector('.card-sc')?.scrollIntoView({behavior: 'smooth', block: 'center'}); });
+  render(true);
+}
+
+/* ---------- load ---------- */
+(async () => {
+  if (!code) return showState('No ball here', 'This link is missing a ball code. Try scanning the QR code again.');
+  try {
+    [ball, courses] = await Promise.all([BP.ball(code), BP.courses()]);
+    if (!ball) return showState('We don’t know this ball', `There’s no ball called ${esc(code)} yet. Check the code printed under the QR and try again.`);
+    finds = await BP.finds(code);
+    $('#f-course').innerHTML = courses.map(c => `<option value="${esc(c.id)}">${esc(c.name)}${c.city ? ' · ' + esc(c.city) : ''}</option>`).join('') + '<option value="_other">Another course</option>';
+    render(false);
+  } catch (e) {
+    showState('Out of bounds', 'We couldn’t load this ball. Check your signal and refresh the page.');
+  }
+})();
+}
+</script>
+</body>
+</html>

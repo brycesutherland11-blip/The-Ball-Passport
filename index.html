@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Ball Passport</title>
+<meta name="description" content="Find it. Scan it. Lose it. Golf balls with a QR code carry their own passport: scan one to see where it has been, leave a message and send it on.">
+<meta name="claude:search" content="Home page of The Ball Passport, a scavenger hunt on golf courses where balls carry QR codes. Visitors read how it works, see recent finds and the balls in play, and what is coming soon. Misty field illustration in olive, sand and heritage green.">
+<meta name="theme-color" content="#2E4A2B">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<script src="assets/config.js"></script>
+<script src="assets/app.js"></script>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="./" aria-label="The Ball Passport home"><svg class="stamp" style="color:var(--green)" aria-hidden="true"><use href="#stamp"/></svg><span>The Ball Passport</span></a>
+    <nav class="main" aria-label="Main">
+      <a class="hide-m" href="#how">How it works</a>
+      <a class="hide-m" href="#recent">Recent finds</a>
+      <a class="hide-m" href="#soon">Coming soon</a>
+      <a class="btn" href="#balls">Balls in play</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="hero">
+    <svg class="scene" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="sky1"/><stop offset="1" class="sky2"/></linearGradient>
+        <filter id="blur6"><feGaussianBlur stdDeviation="6"/></filter>
+        <filter id="blur2"><feGaussianBlur stdDeviation="1.6"/></filter>
+        <linearGradient id="mist" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="sky1" stop-opacity="0"/><stop offset=".5" class="sky1" stop-opacity=".85"/><stop offset="1" class="sky1" stop-opacity="0"/></linearGradient>
+      </defs>
+      <rect width="1440" height="900" fill="url(#sky)"/>
+      <circle cx="1080" cy="300" r="120" class="fsun" opacity=".8" filter="url(#blur6)"/>
+      <path class="fh1" filter="url(#blur6)" d="M0 560C180 520 320 545 520 525s420-50 620-20 220 30 300 25V900H0Z"/>
+      <rect y="500" width="1440" height="120" fill="url(#mist)"/>
+      <path class="fh2" filter="url(#blur2)" d="M0 615c200-30 380-10 600-25s420-25 560-10 220 20 280 18V900H0Z"/>
+      <g transform="translate(1010 560)" class="fh4" opacity=".9" filter="url(#blur2)">
+        <circle cx="0" cy="0" r="5"/><path d="M-6 0h12v-2.5h-12z"/><rect x="-5" y="6" width="10" height="20" rx="3"/><rect x="-5" y="24" width="4" height="16"/><rect x="1" y="24" width="4" height="16"/><path d="M4 8l14 24-3 2L2 12z"/><rect x="12" y="22" width="9" height="16" rx="3"/>
+      </g>
+      <rect y="590" width="1440" height="90" fill="url(#mist)" opacity=".7"/>
+      <path class="fh3" d="M0 690c240-25 480-20 760-10s480 5 680-5V900H0Z"/>
+      <path class="fh4" d="M0 770c300-20 620-10 900-5s400 0 540-8V900H0Z"/>
+      <g id="grass" class="fg" stroke-width="2" stroke-linecap="round" fill="none" opacity=".85"></g>
+      <g transform="translate(1100 772)"><ellipse cx="0" cy="34" rx="30" ry="6" fill="#000" opacity=".2"/><use href="#ball" x="-36" y="-36" width="72" height="72"/></g>
+      <g id="grassfront" class="fg" stroke-width="2.4" stroke-linecap="round" fill="none"></g>
+    </svg>
+    <div class="copy wrap">
+      <div>
+        <div class="eyebrow"><svg class="fb" aria-hidden="true"><use href="#fogball"/></svg>A scavenger hunt hidden in ordinary golf</div>
+        <h1>Find it. Scan it. <em style="white-space:nowrap">Lose it.</em></h1>
+        <p class="lede">Some golf balls carry a QR code and the words “Scan me.” Point your phone camera at one to see where it has been and read notes from the golfers who found it before you. Then leave your mark and send it on. No app to install.</p>
+        <div class="actions">
+          <a class="btn" href="#balls">See the balls in play</a>
+          <a class="btn ghost" href="#how">How it works</a>
+        </div>
+      </div>
+    </div>
+    <svg class="herostamp" role="img" aria-label="The Ball Passport stamp logo"><use href="#stamp"/></svg>
+    <div class="scanchip" id="chip" hidden aria-hidden="true">
+      <svg width="46" height="46"><use href="#ball"/></svg>
+      <div><b id="chip-t"></b><span id="chip-s"></span></div>
+    </div>
+  </div>
+
+  <section id="how">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><div class="eyebrow"><svg class="fb" aria-hidden="true"><use href="#fogball"/></svg>How it works</div><h2>Every scan adds a line to the ball’s passport.</h2></div>
+        <p class="muted">Each ball has its own page. Anyone can scan it and read its story. Log your find with a username and email, and your stop becomes part of its journey.</p>
+      </div>
+      <div class="steps" id="steps"></div>
+    </div>
+  </section>
+
+  <section class="band" id="recent">
+    <div class="wrap split" style="align-items:start">
+      <div>
+        <div class="eyebrow"><svg class="fb" aria-hidden="true"><use href="#fogball"/></svg>Latest stamps</div>
+        <h2>Recent finds</h2>
+        <p class="muted" style="margin-top:14px">On courses, at simulators and in the odd parking lot. This winter, every find counts wherever you are.</p>
+      </div>
+      <div class="feed" id="feed"><div class="skeleton"></div><div class="skeleton"></div></div>
+    </div>
+  </section>
+
+  <section id="balls">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><div class="eyebrow"><svg class="fb" aria-hidden="true"><use href="#fogball"/></svg>Balls in play</div><h2>Follow a journey.</h2></div>
+        <p class="muted">Tap a ball to open the same page a finder sees after scanning it.</p>
+      </div>
+      <div class="balls" id="ballcards"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>
+    </div>
+  </section>
+
+  <section class="deep" id="soon">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><div class="eyebrow"><svg class="fb" aria-hidden="true"><use href="#fogball"/></svg>Coming soon</div><h2>More reasons to keep your eyes in the rough.</h2></div>
+        <p class="muted">The first season is about getting balls moving. These come next.</p>
+      </div>
+      <div class="soon" id="soonlist"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-brand">
+      <svg class="bigstamp" style="color:var(--green)" role="img" aria-label="The Ball Passport stamp logo"><use href="#stamp"/></svg>
+      <p class="muted small">Every golf ball has a story. Find it, scan it, leave your mark, and send it on its next adventure.</p>
+    </div>
+    <p class="muted small">Made in Mississauga, Ontario</p>
+  </div>
+</footer>
+
+<script>
+{
+const {esc} = BP, $ = s => document.querySelector(s);
+
+const steps = [
+  ['Find a ball', 'Spot a ball marked with a QR code and “Scan me.” in the rough, a hedge, a hazard or a simulator bay.'],
+  ['Scan it', 'Open your phone camera and point it at the code. The ball’s page opens in your browser.'],
+  ['Read its story', 'See its name, a note from its owner, everywhere it has been found and how far it has travelled.'],
+  ['Leave your mark', 'Tap Log my find, say where you found it and leave a message. A username and email are all it takes.'],
+  ['Lose it again', 'Put it in your bag and play it at your next course, so it gets found by someone new.'],
+  ['Follow along', 'Bookmark the ball’s page to see where it turns up next and who finds it after you.']
+];
+$('#steps').innerHTML = steps.map((s, i) => `<div class="step"><span class="n">${i + 1}</span><h3>${s[0]}</h3><p class="muted">${s[1]}</p></div>`).join('');
+
+const soon = [
+  ['i-star', 'Points and badges', 'Earn points for every find and collect stamps for new courses and long journeys.'],
+  ['i-gift', 'Prize balls', 'Some balls will carry a prize for the golfer who makes the lucky find.'],
+  ['i-dot', 'Monthly draw', 'Every valid find becomes an entry in a draw at the end of the month.'],
+  ['i-store', 'Branded balls', 'Local businesses will be able to put their name on a ball that travels.']
+];
+$('#soonlist').innerHTML = soon.map(s => `<div><svg aria-hidden="true"><use href="#${s[0]}"/></svg><span class="pill">Coming soon</span><h3>${s[1]}</h3><p class="muted small">${s[2]}</p></div>`).join('');
+
+const grow = (g, n, y0, y1, len) => { let s = ''; for (let i = 0; i < n; i++) { const x = Math.random() * 1460 - 10, y = y0 + Math.random() * (y1 - y0), l = len * (.5 + Math.random()), b = (Math.random() - .5) * l * .6; s += `<path d="M${x.toFixed(1)} ${y.toFixed(1)}q${(b / 2).toFixed(1)} ${(-l / 2).toFixed(1)} ${b.toFixed(1)} ${(-l).toFixed(1)}"/>`; } g.innerHTML = s; };
+grow($('#grass'), 420, 760, 900, 40); grow($('#grassfront'), 140, 850, 920, 70);
+
+(async () => {
+  try {
+    const [courses, balls, finds] = await Promise.all([BP.courses(), BP.balls(), BP.allFinds()]);
+    const byBall = {};
+    finds.forEach(f => (byBall[f.ball_code] = byBall[f.ball_code] || []).push(f));
+    const named = c => balls.find(b => b.code === c) || {code: c};
+
+    const recent = finds.slice().reverse().slice(0, 6);
+    $('#feed').innerHTML = recent.length ? recent.map(f => `<a class="fitem" href="${BP.ballUrl(f.ball_code)}"><svg aria-hidden="true"><use href="#ball"/></svg><div>
+        <b>${esc(f.username)}</b> found <b>${esc(BP.label(named(f.ball_code)))}</b>
+        <div class="meta">${esc(BP.placeName(f, courses))}${f.hole ? ', hole ' + f.hole : ''} · ${BP.ago(f.created_at)}</div>
+        ${f.message ? `<p>“${esc(f.message)}”</p>` : ''}</div></a>`).join('')
+      : '<p class="muted">No finds yet. The first ones go out soon.</p>';
+
+    const withFinds = balls.filter(b => byBall[b.code]).sort((a, b) => byBall[b.code].length - byBall[a.code].length).slice(0, 6);
+    $('#ballcards').innerHTML = withFinds.length ? withFinds.map(b => {
+      const fs = byBall[b.code], s = BP.stats(fs, courses), last = fs.at(-1);
+      return `<a class="bcard" href="${BP.ballUrl(b.code)}">
+        <div class="top"><svg aria-hidden="true"><use href="#ball"/></svg><div><h3>${esc(BP.label(b))}</h3><div class="small muted">${esc(b.code)} · last seen ${BP.ago(last.created_at)}</div></div></div>
+        <div class="small muted">Last seen at ${esc(BP.placeName(last, courses))}</div>
+        <div class="trio"><div><b>${s.finds}</b><span>finds</span></div><div><b>${s.places}</b><span>places</span></div><div><b>${Math.round(s.km)}</b><span>km</span></div></div></a>`;
+    }).join('') : '<p class="muted">The first balls are on their way out. Check back soon.</p>';
+
+    if (recent[0]) {
+      const f = recent[0];
+      $('#chip-t').textContent = `${BP.label(named(f.ball_code))} was found ${BP.ago(f.created_at)}`;
+      $('#chip-s').textContent = BP.placeName(f, courses);
+      $('#chip').hidden = false;
+    }
+  } catch (e) {
+    $('#feed').innerHTML = $('#ballcards').innerHTML = '<p class="muted">We couldn’t load the latest finds. Refresh the page to try again.</p>';
+  }
+})();
+}
+</script>
+</body>
+</html>
