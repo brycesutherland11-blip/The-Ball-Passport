@@ -266,3 +266,7 @@ legend{font-size:14px;font-weight:600;margin-bottom:10px;padding:0}
 @keyframes stampin{from{transform:scale(1.6) rotate(-12deg);opacity:0}to{transform:rotate(-6deg);opacity:1}}
 .herostamp{position:absolute;right:clamp(24px,9vw,160px);top:clamp(90px,14vh,150px);width:clamp(150px,17vw,230px);height:auto;aspect-ratio:1;color:var(--green);opacity:.9;transform:rotate(-8deg)}
 @media(max-width:860px){.herostamp{display:none}}
+.signed{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;min-height:48px;padding:10px 14px;border-radius:10px;background:var(--sand);font-weight:400;font-size:15px}
+.linkbtn{background:none;border:0;padding:10px 4px;min-height:44px;color:var(--green);font-weight:600;text-decoration:underline;cursor:pointer}
+.row-links{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+input.code{font-size:28px;letter-spacing:.3em;text-align:center;font-variant-numeric:tabular-nums}

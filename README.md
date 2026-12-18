@@ -11,10 +11,12 @@ A plain website (no build step) for golf balls with QR codes. Anyone who scans a
 | `index.html` | Home page: how it works, recent finds, balls in play, coming soon |
 | `ball.html` | The page a QR code opens. `/b/BP-0007` sends you here |
 | `labels.html` | Printable QR labels for your balls |
+| `admin.html` | Your admin page at `/admin`: name balls, add balls and courses, delete finds |
 | `assets/config.js` | Your database address and key go here |
 | `assets/app.js` | Shared code: reads and writes the database, works out distances |
 | `assets/style.css` | Colours, fonts and layout |
 | `supabase/schema.sql` | Creates the database tables, privacy rules and the first 20 balls |
+| `supabase/002_email_codes_and_admin.sql` | Email confirmation for finds, and admin access |
 | `_redirects` | Makes the short `/b/BP-0007` links work on Cloudflare Pages |
 
 Until `config.js` has your Supabase details, the site runs in **demo mode** with sample data saved only in your browser.
@@ -29,6 +31,23 @@ Until `config.js` has your Supabase details, the site runs in **demo mode** with
 5. Put both into `assets/config.js`.
 
 Free projects pause after about a week with no visits. If that happens, open the Supabase dashboard and click **Restore**.
+
+### 1b. Email codes (free, with Brevo)
+Finders confirm their email with a 6-digit code before a find is saved. Supabase's built-in email only reaches your own team, so it needs a free sender:
+1. Sign up at https://www.brevo.com (free plan: 300 emails a day).
+2. In Brevo, open **Senders, Domains & Dedicated IPs → Senders → Add a sender** and verify your email address.
+3. Open **SMTP & API → SMTP** and click **Generate a new SMTP key**. Note the **SMTP login** shown on that page and the key.
+4. In Supabase, open **Authentication → Emails → SMTP Settings**, turn on **Enable custom SMTP** and fill in: sender email = the address you verified, sender name = `The Ball Passport`, host = `smtp-relay.brevo.com`, port = `587`, username = the Brevo SMTP login, password = the SMTP key. Save.
+5. In **Authentication → Emails → Templates**, change both **Magic link** and **Confirm signup** so the message shows the code:
+   - Subject: `Your Ball Passport code`
+   - Body: `<h2>Your Ball Passport code</h2><p>Enter this code to confirm your email:</p><p style="font-size:28px;font-weight:700;letter-spacing:4px">{{ .Token }}</p><p>If you didn't ask for this, you can ignore this email.</p>`
+6. In **Authentication → URL Configuration**, set **Site URL** to your live site address.
+7. In **SQL Editor**, run `supabase/002_email_codes_and_admin.sql`, then add yourself as admin:
+   `insert into public.admins (email) values ('you@example.com');` (lowercase).
+
+If you ever re-run `schema.sql`, run `002_email_codes_and_admin.sql` again after it.
+
+Emails sent from a Gmail address can land in spam. Once you own a domain, verify it in Brevo and send from it (for example `hello@yourdomain.com`).
 
 ### 2. Hosting: Cloudflare (Workers)
 1. In Cloudflare, go to **Workers & Pages → Create → Import a repository** and choose this repo.
@@ -48,4 +67,4 @@ Buy it in Cloudflare under **Domain Registration**, then add it to the Pages pro
 Open `/labels` on your live site, set the web address (for example `https://theballpassport.com/b/`), choose ball numbers and size, then print or download each code as an SVG. Print a test sheet and scan it before printing on balls.
 
 ## Managing balls
-In Supabase, open **Table Editor → balls** to give a ball a name, owner name and message, or set `active` to false to retire it. Add courses in **courses**. Finds appear in **finds**, with emails visible only to you.
+Use `/admin` on your site (sign in with your admin email). You can also do it in Supabase: open **Table Editor → balls** to give a ball a name, owner name and message, or set `active` to false to retire it. Add courses in **courses**. Finds appear in **finds**, with emails visible only to you.

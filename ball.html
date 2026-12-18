@@ -70,14 +70,25 @@
         <span class="help" id="user-help">Shown on the ball’s page. Anything you like.</span>
         <span class="err" id="user-err" hidden>Pick a username of 2 to 24 characters.</span>
       </label>
-      <label class="f"><span>Email <span class="req" aria-hidden="true">*</span></span>
+      <label class="f" id="g-email"><span>Email <span class="req" aria-hidden="true">*</span></span>
         <input class="t" id="f-email" name="f-email" type="email" autocomplete="email" inputmode="email" required aria-describedby="email-help email-err">
-        <span class="help" id="email-help">Kept private. Never shown on the site.</span>
+        <span class="help" id="email-help">We’ll email you a code to confirm it’s you. Never shown on the site.</span>
         <span class="err" id="email-err" hidden>Enter an email like name@example.com.</span>
       </label>
+      <div class="f" id="g-signed" hidden><span>Email</span><div class="signed"><span>Confirmed as <b id="who-email"></b></span><button type="button" class="linkbtn" id="notme">Not you?</button></div></div>
     </div>
     <p class="err" id="send-err" role="alert" hidden></p>
     <button class="btn" type="submit" id="submit" style="min-height:56px">Log my find</button>
+  </form>
+  <form class="body" id="codestep" hidden novalidate>
+    <div><h2 style="font-size:34px">Check your email</h2>
+    <p class="muted" style="margin-top:8px">We sent a code to <b id="code-email"></b>. Enter it below to confirm your email and log your find. It can take a minute, and it might be in your spam folder.</p></div>
+    <label class="f">Code from the email
+      <input class="t code" id="f-code" name="f-code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" aria-describedby="code-err">
+      <span class="err" id="code-err" role="alert" hidden></span>
+    </label>
+    <button class="btn" type="submit" id="code-go" style="min-height:56px">Confirm and log my find</button>
+    <div class="row-links"><button type="button" class="linkbtn" id="resend">Send a new code</button><button type="button" class="linkbtn" id="code-back">Use a different email</button></div>
   </form>
   <div class="body" id="result" hidden></div>
 </dialog>
@@ -167,10 +178,10 @@ $('#f-gps').addEventListener('change', e => {
 });
 
 function openSheet() {
-  form.hidden = false; result.hidden = true; $('#sheet-title').textContent = 'Log my find';
+  form.hidden = false; result.hidden = true; codestep.hidden = true; $('#sheet-title').textContent = 'Log my find';
+  syncWho();
   const me = BP.remember.get();
   if (me.user && !$('#f-user').value) $('#f-user').value = me.user;
-  if (me.email && !$('#f-email').value) $('#f-email').value = me.email;
   const lastCourse = [...finds].reverse().find(f => f.course_id);
   if (lastCourse && !form.dataset.touched) $('#f-course').value = lastCourse.course_id;
   syncType(); sheet.showModal();
@@ -180,37 +191,82 @@ sheet.addEventListener('click', e => { if (e.target === sheet) sheet.close(); })
 form.addEventListener('input', () => { form.dataset.touched = 1; });
 
 const setErr = (id, on) => { $('#' + id).hidden = !on; const inp = $('#' + id).closest('label')?.querySelector('input'); if (inp) on ? inp.setAttribute('aria-invalid', 'true') : inp.removeAttribute('aria-invalid'); };
+const codestep = $('#codestep');
+let pending = null, pendingEmail = '';
+const syncWho = () => {
+  const em = BP.auth.email();
+  $('#g-email').hidden = !!em; $('#g-signed').hidden = !em; $('#who-email').textContent = em;
+};
+$('#notme').addEventListener('click', async () => { await BP.auth.signOut(); syncWho(); $('#f-email').value = ''; $('#f-email').focus(); });
+
+const save = async () => {
+  const btn = $('#submit'); btn.disabled = true; btn.textContent = 'Logging your find…'; $('#send-err').hidden = true;
+  try {
+    await BP.addFind(pending);
+    BP.remember.set({user: pending.username, email: BP.auth.email()});
+    finds = await BP.finds(ball.code);
+    showResult(pending); pending = null;
+  } catch (err) {
+    form.hidden = false; codestep.hidden = true;
+    if (err.status === 401) { await BP.auth.signOut(); syncWho(); }
+    $('#send-err').hidden = false;
+    $('#send-err').textContent = err.status === 401 ? 'Your sign-in expired. Confirm your email again to log the find.' : 'We couldn’t save your find. Check your connection and try again.';
+  } finally { btn.disabled = false; btn.textContent = 'Log my find'; }
+};
+
+const sendCode = async (email) => {
+  await BP.auth.sendCode(email);
+  pendingEmail = email; $('#code-email').textContent = email;
+  form.hidden = true; codestep.hidden = false; $('#sheet-title').textContent = 'Confirm your email';
+  $('#f-code').value = ''; $('#code-err').hidden = true;
+  setTimeout(() => $('#f-code').focus(), 50);
+};
+const codeErr = (t) => { $('#code-err').hidden = false; $('#code-err').textContent = t; };
+
 form.addEventListener('submit', async e => {
   e.preventDefault();
-  const t = form.ptype.value, user = $('#f-user').value.trim(), email = $('#f-email').value.trim();
+  const t = form.ptype.value, user = $('#f-user').value.trim(), signed = BP.auth.email(), email = signed || $('#f-email').value.trim();
   const place = t === 'course' ? ($('#f-course').value === '_other' ? $('#f-othercourse').value.trim() : '') : $('#f-place').value.trim();
   const errs = [];
   const bad = {
     'place-err': t !== 'course' && !place,
     'user-err': user.length < 2 || user.length > 24,
-    'email-err': !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+    'email-err': !signed && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
   };
   for (const [k, v] of Object.entries(bad)) { setErr(k, v); if (v) errs.push(k); }
   if (errs.length) { ({'place-err': $('#f-place'), 'user-err': $('#f-user'), 'email-err': $('#f-email')})[errs[0]].focus(); return; }
 
-  const row = {
+  pending = {
     ball_code: ball.code, place_type: t,
     course_id: t === 'course' && $('#f-course').value !== '_other' ? $('#f-course').value : null,
     place_name: place || null,
     hole: t === 'course' && form.hole.value ? +form.hole.value : null,
     lat: gps ? gps.lat : null, lon: gps ? gps.lon : null,
-    message: $('#f-msg').value.trim() || null, username: user, email
+    message: $('#f-msg').value.trim() || null, username: user
   };
-  const btn = $('#submit'); btn.disabled = true; btn.textContent = 'Logging your find…'; $('#send-err').hidden = true;
-  try {
-    await BP.addFind(row);
-    BP.remember.set({user, email});
-    finds = await BP.finds(ball.code);
-    showResult(row);
-  } catch (err) {
-    $('#send-err').hidden = false; $('#send-err').textContent = 'We couldn’t save your find. Check your connection and try again.';
+  if (signed) return save();
+  const btn = $('#submit'); btn.disabled = true; btn.textContent = 'Sending your code…'; $('#send-err').hidden = true;
+  try { await sendCode(email); }
+  catch (err) {
+    $('#send-err').hidden = false;
+    $('#send-err').textContent = err.status === 429 ? 'Too many codes asked for just now. Wait a minute and try again.' : 'We couldn’t send a code to that email. Check it and try again.';
   } finally { btn.disabled = false; btn.textContent = 'Log my find'; }
 });
+
+codestep.addEventListener('submit', async e => {
+  e.preventDefault();
+  const code = $('#f-code').value.replace(/\D/g, '');
+  if (code.length < 6) return codeErr('Enter the code from the email.');
+  const btn = $('#code-go'); btn.disabled = true; btn.textContent = 'Checking…'; $('#code-err').hidden = true;
+  try { await BP.auth.verify(pendingEmail, code); syncWho(); await save(); codestep.hidden = true; }
+  catch (err) { codeErr('That code didn’t work. Check it, or send a new one.'); }
+  finally { btn.disabled = false; btn.textContent = 'Confirm and log my find'; }
+});
+$('#resend').addEventListener('click', async () => {
+  try { await sendCode(pendingEmail); codeErr('New code sent.'); }
+  catch (err) { codeErr(err.status === 429 ? 'Please wait a minute before asking for another code.' : 'We couldn’t send a new code. Try again soon.'); }
+});
+$('#code-back').addEventListener('click', () => { codestep.hidden = true; form.hidden = false; $('#sheet-title').textContent = 'Log my find'; $('#f-email').focus(); });
 
 function showResult(row) {
   const s = BP.stats(finds, courses);

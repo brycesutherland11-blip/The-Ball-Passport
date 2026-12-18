@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin · The Ball Passport</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="claude:search" content="Admin page for The Ball Passport. The owner signs in with an email code, then names balls and writes owner messages, adds new balls and courses, and removes unwanted finds.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+.adm{max-width:980px;margin:0 auto;padding:32px clamp(16px,4vw,40px) 80px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:24px 0}
+.tabs button{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:transparent;font-weight:600;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--green);color:var(--on-green);border-color:var(--green)}
+.list{display:grid;gap:12px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:12px}
+.item .hd{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.item .hd b{font-size:17px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:560px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;min-height:44px}
+.chk input{width:20px;height:20px}
+.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn.sm{min-height:44px;padding:0 18px;font-size:15px}
+.btn.danger{background:transparent;color:light-dark(#9A2C1F,#F0A090);border-color:currentColor}
+.ok{font-size:13px;color:var(--green);font-weight:600}
+.meta{font-size:13px;color:var(--muted)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;display:grid;gap:14px;max-width:460px}
+.bar2{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<script src="assets/config.js"></script>
+<script src="assets/app.js"></script>
+<header class="top"><div class="wrap"><a class="logo" href="./" aria-label="The Ball Passport home"><svg class="stamp" style="color:var(--green)" aria-hidden="true"><use href="#stamp"/></svg><span>The Ball Passport</span></a></div></header>
+
+<main class="adm">
+  <div class="bar2"><h1 style="font-size:clamp(36px,6vw,52px)">Admin</h1><div id="who" class="meta"></div></div>
+
+  <!-- sign in -->
+  <div id="signin" hidden>
+    <p class="muted" style="margin:10px 0 20px">Sign in with the email on the admin list. We’ll email you a code.</p>
+    <form class="panel" id="f-in" novalidate>
+      <label class="f">Email<input class="t" id="in-email" name="in-email" type="email" autocomplete="email" inputmode="email"></label>
+      <button class="btn" type="submit" id="in-go">Email me a code</button>
+      <p class="err" id="in-err" role="alert" hidden></p>
+    </form>
+    <form class="panel" id="f-code" novalidate hidden>
+      <p>Enter the code we sent to <b id="code-to"></b>.</p>
+      <label class="f">Code<input class="t code" id="in-code" name="in-code" inputmode="numeric" autocomplete="one-time-code" maxlength="10"></label>
+      <button class="btn" type="submit" id="code-go">Sign in</button>
+      <p class="err" id="code-err" role="alert" hidden></p>
+      <button class="linkbtn" type="button" id="code-back">Use a different email</button>
+    </form>
+  </div>
+
+  <div id="denied" hidden class="panel" style="margin-top:20px">
+    <p><b>This email isn’t on the admin list.</b></p>
+    <p class="muted small">Add it in Supabase with: <code>insert into public.admins (email) values ('your@email.com');</code></p>
+    <button class="btn ghost sm" type="button" id="out2">Sign out</button>
+  </div>
+
+  <!-- app -->
+  <div id="app" hidden>
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-t="balls">Balls</button>
+      <button role="tab" aria-selected="false" data-t="finds">Finds</button>
+      <button role="tab" aria-selected="false" data-t="courses">Courses</button>
+    </div>
+
+    <section id="t-balls" style="padding:0">
+      <div class="item" style="margin-bottom:16px">
+        <div class="hd"><b>Add balls</b><span class="meta" id="nextcode"></span></div>
+        <div class="actions"><label class="f" style="width:140px">How many<input class="t" id="add-n" name="add-n" type="number" min="1" max="200" value="10"></label><button class="btn sm" type="button" id="add-go" style="align-self:end">Add balls</button><span class="ok" id="add-ok" role="status"></span></div>
+        <p class="meta">New balls get the next codes in order. Print their labels from <a href="labels">the labels page</a>.</p>
+      </div>
+      <div class="list" id="balls"></div>
+    </section>
+
+    <section id="t-finds" style="padding:0" hidden>
+      <p class="meta" style="margin-bottom:12px">Newest first. Emails are only visible here.</p>
+      <div class="list" id="finds"></div>
+    </section>
+
+    <section id="t-courses" style="padding:0" hidden>
+      <form class="item" id="f-course" novalidate style="margin-bottom:16px">
+        <div class="hd"><b>Add a course</b></div>
+        <div class="grid2">
+          <label class="f">Name<input class="t" id="c-name" name="c-name" placeholder="Lionhead Golf Club"></label>
+          <label class="f">City<input class="t" id="c-city" name="c-city" placeholder="Brampton"></label>
+          <label class="f">Latitude <span class="help">Optional. Right-click the course in Google Maps to copy it</span><input class="t" id="c-lat" name="c-lat" inputmode="decimal" placeholder="43.6350"></label>
+          <label class="f">Longitude<input class="t" id="c-lon" name="c-lon" inputmode="decimal" placeholder="-79.7750"></label>
+        </div>
+        <div class="actions"><button class="btn sm" type="submit">Add course</button><span class="ok" id="c-ok" role="status"></span></div>
+      </form>
+      <div class="list" id="courses"></div>
+    </section>
+  </div>
+</main>
+
+<script>
+{
+const {esc, rest, auth} = BP, $ = s => document.querySelector(s);
+let balls = [], finds = [], courses = [];
+const show = id => { for (const x of ['signin', 'denied', 'app']) $('#' + x).hidden = x !== id; };
+const who = () => { const e = auth.email(); $('#who').innerHTML = e ? `${esc(e)} · <button class="linkbtn" type="button" id="out">Sign out</button>` : ''; $('#out')?.addEventListener('click', signOut); };
+async function signOut(){ await auth.signOut(); who(); $('#f-in').hidden = false; $('#f-code').hidden = true; show('signin'); }
+$('#out2').addEventListener('click', signOut);
+
+/* sign in */
+let inEmail = '';
+$('#f-in').addEventListener('submit', async e => {
+  e.preventDefault(); const em = $('#in-email').value.trim(); const err = $('#in-err'); err.hidden = true;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { err.hidden = false; err.textContent = 'Enter a valid email.'; return; }
+  const b = $('#in-go'); b.disabled = true; b.textContent = 'Sending…';
+  try { await auth.sendCode(em); inEmail = em; $('#code-to').textContent = em; $('#f-in').hidden = true; $('#f-code').hidden = false; $('#in-code').focus(); }
+  catch (x) { err.hidden = false; err.textContent = x.status === 429 ? 'Too many codes asked for. Wait a minute.' : 'Couldn’t send a code: ' + x.message; }
+  finally { b.disabled = false; b.textContent = 'Email me a code'; }
+});
+$('#f-code').addEventListener('submit', async e => {
+  e.preventDefault(); const err = $('#code-err'); err.hidden = true;
+  const code = $('#in-code').value.replace(/\D/g, '');
+  try { await auth.verify(inEmail, code); start(); }
+  catch (x) { err.hidden = false; err.textContent = 'That code didn’t work. Check it or go back and send a new one.'; }
+});
+$('#code-back').addEventListener('click', () => { $('#f-code').hidden = true; $('#f-in').hidden = false; });
+
+/* tabs */
+document.querySelectorAll('[data-t]').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('[data-t]').forEach(x => x.setAttribute('aria-selected', x === b));
+  for (const t of ['balls', 'finds', 'courses']) $('#t-' + t).hidden = t !== b.dataset.t;
+}));
+
+/* balls */
+const nextNum = () => balls.reduce((m, b) => Math.max(m, +b.code.slice(3)), 0) + 1;
+const counts = () => finds.reduce((o, f) => (o[f.ball_code] = (o[f.ball_code] || 0) + 1, o), {});
+function drawBalls(){
+  const c = counts();
+  $('#nextcode').textContent = 'Next code: BP-' + String(nextNum()).padStart(4, '0');
+  $('#balls').innerHTML = balls.map(b => `<form class="item" data-code="${esc(b.code)}" novalidate>
+    <div class="hd"><b>${esc(b.code)}</b><span class="meta">${c[b.code] || 0} finds · <a href="${BP.ballUrl(b.code)}" target="_blank" rel="noopener">Open page</a></span></div>
+    <div class="grid2">
+      <label class="f">Ball name<input class="t" name="name" maxlength="40" value="${esc(b.name || '')}" placeholder="Old Tom"></label>
+      <label class="f">Owner name<input class="t" name="owner_name" maxlength="60" value="${esc(b.owner_name || '')}" placeholder="Suds"></label>
+    </div>
+    <label class="f">Owner message<textarea class="t" name="owner_message" maxlength="280" placeholder="What should finders read first?">${esc(b.owner_message || '')}</textarea></label>
+    <div class="actions"><label class="chk"><input type="checkbox" name="active" ${b.active ? 'checked' : ''}>In play</label><button class="btn sm" type="submit">Save</button><span class="ok" role="status"></span></div>
+  </form>`).join('');
+}
+$('#balls').addEventListener('submit', async e => {
+  e.preventDefault(); const f = e.target, code = f.dataset.code, ok = f.querySelector('.ok'), btn = f.querySelector('button');
+  const body = {name: f.elements['name'].value.trim() || null, owner_name: f.elements['owner_name'].value.trim() || null, owner_message: f.elements['owner_message'].value.trim() || null, active: f.elements['active'].checked};
+  btn.disabled = true; ok.textContent = 'Saving…';
+  try { await rest('balls?code=eq.' + encodeURIComponent(code), {method: 'PATCH', auth: true, headers: {Prefer: 'return=minimal'}, body: JSON.stringify(body)}); Object.assign(balls.find(b => b.code === code), body); ok.textContent = 'Saved'; }
+  catch (x) { ok.textContent = 'Not saved: ' + x.message; }
+  finally { btn.disabled = false; }
+});
+$('#add-go').addEventListener('click', async () => {
+  const n = Math.min(200, Math.max(1, +$('#add-n').value || 1)), s = nextNum();
+  const rows = Array.from({length: n}, (_, i) => ({code: 'BP-' + String(s + i).padStart(4, '0')}));
+  $('#add-ok').textContent = 'Adding…';
+  try { await rest('balls', {method: 'POST', auth: true, headers: {Prefer: 'return=minimal'}, body: JSON.stringify(rows)}); await load(); $('#add-ok').textContent = `Added ${rows[0].code} to ${rows.at(-1).code}`; }
+  catch (x) { $('#add-ok').textContent = 'Not added: ' + x.message; }
+});
+
+/* finds */
+function drawFinds(){
+  $('#finds').innerHTML = finds.length ? finds.map(f => `<div class="item" data-id="${f.id}">
+    <div class="hd"><b>${esc(f.ball_code)} · ${esc(BP.placeName(f, courses))}${f.hole ? ', hole ' + f.hole : ''}</b><span class="meta">${BP.fmtDate(f.created_at)}</span></div>
+    <div class="meta">${esc(f.username)} · ${esc(f.email)}${f.lat != null ? ` · <a href="https://www.google.com/maps?q=${f.lat},${f.lon}" target="_blank" rel="noopener">Location</a>` : ''}</div>
+    ${f.message ? `<p>“${esc(f.message)}”</p>` : ''}
+    <div class="actions"><button class="btn sm danger" type="button" data-del>Delete find</button><span class="ok" role="status"></span></div>
+  </div>`).join('') : '<p class="muted">No finds yet.</p>';
+}
+$('#finds').addEventListener('click', async e => {
+  const b = e.target.closest('[data-del]'); if (!b) return;
+  const item = b.closest('.item'), id = item.dataset.id, ok = item.querySelector('.ok');
+  if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Tap again to delete for good'; return; }
+  b.disabled = true; ok.textContent = 'Deleting…';
+  try { await rest('finds?id=eq.' + encodeURIComponent(id), {method: 'DELETE', auth: true}); finds = finds.filter(f => String(f.id) !== id); drawFinds(); drawBalls(); }
+  catch (x) { ok.textContent = 'Not deleted: ' + x.message; b.disabled = false; }
+});
+
+/* courses */
+function drawCourses(){
+  $('#courses').innerHTML = courses.map(c => `<div class="item"><div class="hd"><b>${esc(c.name)}</b><span class="meta">${esc(c.city || '')}${c.lat != null ? ` · ${c.lat}, ${c.lon}` : ' · no location'}</span></div></div>`).join('');
+}
+$('#f-course').addEventListener('submit', async e => {
+  e.preventDefault(); const ok = $('#c-ok');
+  const name = $('#c-name').value.trim(); if (!name) { ok.textContent = 'Add a name.'; return; }
+  const num = v => v.trim() === '' ? null : Number(v);
+  const lat = num($('#c-lat').value), lon = num($('#c-lon').value);
+  if ((lat != null && !(lat >= -90 && lat <= 90)) || (lon != null && !(lon >= -180 && lon <= 180))) { ok.textContent = 'Latitude or longitude looks wrong.'; return; }
+  let id = name.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').replace(/-golf-(club|course|and-country-club|country-club)$/, '');
+  if (courses.some(c => c.id === id)) id += '-' + (courses.length + 1);
+  try { await rest('courses', {method: 'POST', auth: true, headers: {Prefer: 'return=minimal'}, body: JSON.stringify({id, name, city: $('#c-city').value.trim() || null, lat, lon})}); e.target.reset(); ok.textContent = 'Added'; await load(); }
+  catch (x) { ok.textContent = 'Not added: ' + x.message; }
+});
+
+/* load */
+async function load(){
+  [balls, finds, courses] = await Promise.all([
+    rest('balls?select=*&order=code', {auth: true}),
+    rest('finds?select=*&order=created_at.desc&limit=500', {auth: true}),
+    rest('courses?select=*&order=name')
+  ]);
+  drawBalls(); drawFinds(); drawCourses();
+}
+async function start(){
+  who();
+  if (!BP.LIVE) { show('denied'); $('#denied').innerHTML = '<p>The admin page needs the live database. Add your Supabase details to assets/config.js.</p>'; return; }
+  if (!auth.email()) return show('signin');
+  try {
+    const isAdmin = await rest('rpc/is_admin', {method: 'POST', auth: true, body: '{}'});
+    if (!isAdmin) return show('denied');
+    show('app'); await load();
+  } catch (x) {
+    if (x.status === 401) return signOut();
+    show('denied'); $('#denied').innerHTML = `<p>Something went wrong: ${esc(x.message)}</p><p class="muted small">If it mentions is_admin, run supabase/002_email_codes_and_admin.sql in Supabase.</p>`;
+  }
+}
+start();
+}
+</script>
+</body>
+</html>

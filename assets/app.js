@@ -39,22 +39,66 @@ const demoStore = {
 };
 const demoFinds = () => [...DEMO_FINDS, ...demoStore.get()].map((f, i) => ({id:i+1, hole:null, lat:null, lon:null, course_id:null, place_name:null, ...f}));
 
+/* ---------- sign-in session (email code) ---------- */
+const SKEY = 'bp-session';
+const sess = {
+  get(){ try { return JSON.parse(localStorage.getItem(SKEY) || 'null'); } catch { return null; } },
+  set(v){ try { v ? localStorage.setItem(SKEY, JSON.stringify(v)) : localStorage.removeItem(SKEY); } catch {} }
+};
+const base = () => CFG.supabaseUrl.replace(/\/$/, '');
+async function authCall(path, body, token){
+  const headers = {apikey: CFG.supabaseKey, 'Content-Type': 'application/json'};
+  if (token) headers.Authorization = 'Bearer ' + token;
+  const res = await fetch(base() + '/auth/v1/' + path, {method: 'POST', headers, body: JSON.stringify(body || {})});
+  let j = null; try { j = await res.json(); } catch {}
+  if (!res.ok) { const e = new Error((j && (j.msg || j.message || j.error_description || j.error)) || ('Error ' + res.status)); e.status = res.status; e.code = j && (j.error_code || j.code); throw e; }
+  return j;
+}
+const keep = j => { const v = {access_token: j.access_token, refresh_token: j.refresh_token, expires_at: j.expires_at || Math.floor(Date.now() / 1000) + (j.expires_in || 3600), email: (j.user && j.user.email || '').toLowerCase()}; sess.set(v); return v; };
+const auth = {
+  email(){ const v = sess.get(); return v ? v.email : ''; },
+  signedIn(){ return !!sess.get(); },
+  async sendCode(email){
+    if (!LIVE) return;
+    await authCall('otp', {email, create_user: true});
+  },
+  async verify(email, code){
+    if (!LIVE) { sess.set({demo: true, email: email.toLowerCase(), expires_at: 9e9}); return; }
+    const j = await authCall('verify', {type: 'email', email, token: code});
+    keep(j);
+  },
+  async token(){
+    const v = sess.get(); if (!v || v.demo) return null;
+    if (v.expires_at - 60 > Date.now() / 1000) return v.access_token;
+    try { return keep(await authCall('token?grant_type=refresh_token', {refresh_token: v.refresh_token})).access_token; }
+    catch (e) { sess.set(null); return null; }
+  },
+  async signOut(){
+    const v = sess.get(); sess.set(null);
+    if (LIVE && v && !v.demo) { try { await authCall('logout', {}, v.access_token); } catch {} }
+  }
+};
+
 /* ---------- Supabase REST ---------- */
 async function rest(path, opts = {}) {
   const headers = {apikey: CFG.supabaseKey, 'Content-Type': 'application/json', ...(opts.headers || {})};
-  if (CFG.supabaseKey.startsWith('eyJ')) headers.Authorization = 'Bearer ' + CFG.supabaseKey;
-  const res = await fetch(CFG.supabaseUrl.replace(/\/$/, '') + '/rest/v1/' + path, {...opts, headers});
+  const tok = opts.auth ? await auth.token() : null;
+  if (opts.auth && !tok) { const e = new Error('Please sign in again.'); e.status = 401; throw e; }
+  if (tok) headers.Authorization = 'Bearer ' + tok;
+  else if (CFG.supabaseKey.startsWith('eyJ')) headers.Authorization = 'Bearer ' + CFG.supabaseKey;
+  const res = await fetch(base() + '/rest/v1/' + path, {method: opts.method, body: opts.body, headers});
   if (!res.ok) {
     let msg = res.status + '';
     try { const j = await res.json(); msg = j.message || msg; } catch {}
-    throw new Error(msg);
+    const e = new Error(msg); e.status = res.status; throw e;
   }
-  return res.status === 204 || res.status === 201 ? null : res.json();
+  const txt = await res.text();
+  return txt ? JSON.parse(txt) : null;
 }
 const q = encodeURIComponent;
 
 const BP = {
-  LIVE, esc, normCode,
+  LIVE, esc, normCode, auth, rest,
   async courses(){ return LIVE ? rest('courses?select=*&order=name') : DEMO_COURSES; },
   async ball(code){
     if (!LIVE) return DEMO_BALLS.find(b => b.code === code) || (/^BP-00(0[1-9]|1\d|20)$/.test(code) ? {code} : null);
@@ -71,7 +115,7 @@ const BP = {
   },
   async addFind(f){
     if (!LIVE) { demoStore.add({...f, created_at: new Date().toISOString()}); return; }
-    return rest('finds', {method:'POST', headers:{Prefer:'return=minimal'}, body: JSON.stringify(f)});
+    return rest('finds', {method:'POST', auth:true, headers:{Prefer:'return=minimal'}, body: JSON.stringify(f)});
   },
 
   /* ---------- journey maths ---------- */
