@@ -6,3 +6,4 @@ node_modules
 supabase
 brand
 README.md
+.wrangler
