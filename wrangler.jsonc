@@ -2,6 +2,10 @@
 {
   "name": "the-ball-passport",
   "compatibility_date": "2025-09-01",
+  "routes": [
+    { "pattern": "ballpassport.com", "custom_domain": true },
+    { "pattern": "www.ballpassport.com", "custom_domain": true }
+  ],
   "assets": {
     "directory": ".",
     "html_handling": "auto-trailing-slash",

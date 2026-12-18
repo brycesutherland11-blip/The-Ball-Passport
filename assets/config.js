@@ -6,5 +6,5 @@ window.BP_CONFIG = {
   supabaseUrl: "https://wglszthleymigpprlbhy.supabase.co",
   supabaseKey: "sb_publishable_dVs7nvvzDi0ezLWDYPCU5g_n1z0qsOC",
   // Used on the QR label sheet. Change it once you have your own domain.
-  ballUrlBase: location.origin + "/b/",
+  ballUrlBase: "https://ballpassport.com/b/",
 };
