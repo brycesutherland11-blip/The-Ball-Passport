@@ -372,3 +372,20 @@ h2{letter-spacing:-.015em}
 @media(max-width:1099px){.herostamp{display:none}}
 .trio b{font-size:34px}
 .s-bunker .fitem,.s-green .bcard{background:light-dark(#F4F1E8,#2C2E23)}
+
+/* ---- v3: heritage green back as the accent, on parchment and sand ---- */
+:root{--green:light-dark(#2E4A2B,#C9D6B4);--on-green:light-dark(#F2EFE6,#1C2A1D)}
+.btn{background:var(--green);border-color:var(--green);color:var(--on-green)}
+.btn.ghost{background:transparent;color:var(--green);border-color:color-mix(in srgb,var(--green) 45%,transparent)}
+.hero h1 em,.pagehead h1 em{color:var(--green)}
+.logo svg.stamp,.herostamp{color:var(--green)!important}
+.s-green{background:light-dark(#B9BFA3,#2F3328)}
+.s-cup{background:light-dark(#2E4A2B,#1C2A1D)}
+.s-cup::before{box-shadow:inset 0 10px 0 0 #E8E3D3,0 -2px 0 0 rgba(0,0,0,.08)}
+.s-cup .btn{background:#E8E3D3;color:#2E4A2B;border-color:#E8E3D3}
+.s-cup{--card:#36523A;--muted:#C9CDB8}
+footer.site{background:light-dark(#2E4A2B,#1C2A1D)}
+.rail a[aria-current] i,.rail a:last-child i{background:#2E4A2B;border-color:#2E4A2B}
+.rail a span.l{background:#2E4A2B}
+.stop .yd{color:var(--green)}
+nav.main .btn{color:var(--on-green)}

@@ -230,7 +230,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const h = document.querySelector('header.top[data-page]');
   if (h) {
     const pg = h.dataset.page;
-    h.innerHTML = `<div class="wrap"><a class="logo" href="./" aria-label="The Ball Passport home"><svg class="stamp" style="color:var(--ink)" aria-hidden="true"><use href="#stamp"/></svg><span>The Ball Passport</span></a>
+    h.innerHTML = `<div class="wrap"><a class="logo" href="./" aria-label="The Ball Passport home"><svg class="stamp" style="color:var(--green)" aria-hidden="true"><use href="#stamp"/></svg><span>The Ball Passport</span></a>
       <nav class="main" aria-label="Main">${NAV.map(([href, t, k]) => `<a class="hide-m${pg === k ? ' on' : ''}" href="${href}"${pg === k ? ' aria-current="page"' : ''}>${t}</a>`).join('')}
       <a class="btn" href="journeys.html"${pg === 'journeys' ? ' aria-current="page"' : ''}>Journeys</a></nav></div>`;
   }
