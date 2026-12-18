@@ -6,8 +6,8 @@
 --ink:light-dark(#2C2E23,#E8E3D3);--muted:light-dark(#5C5747,#BDB8A6);--line:light-dark(#D9D2C0,#41443A);
 --green:light-dark(#2C2E23,#E8E3D3);--on-green:light-dark(#F2EFE6,#23251C);--deep:#2C2E23;
 --olive:light-dark(#5E6250,#B9BFA3);--brass:light-dark(#655E4D,#CBC1AA);--brass-soft:light-dark(#E6DFCC,#3A3A2E);
---sky1:light-dark(#F2EFE6,#23251C);--sky2:light-dark(#E4DFD0,#2A2C22);--h1:light-dark(#D3D2C0,#30322A);--h2:light-dark(#B9BFA3,#363A2E);--h3:light-dark(#878A73,#2E3127);--h4:light-dark(#655E4D,#262820);--grass:light-dark(#4E4A3C,#1C1D16);--sun:light-dark(#FAF8F2,#3A3C30);
---serif:"Instrument Serif",Georgia,serif;--sans:Manrope,system-ui,sans-serif;--r:16px}
+--sky1:light-dark(#F2EFE6,#23251C);--sky2:light-dark(#E4DFD0,#2A2C22);--h1:light-dark(#D3D2C0,#30322A);--h2:light-dark(#B9BFA3,#363A2E);--h3:light-dark(#CBC1AA,#2E3127);--h4:light-dark(#B5AB92,#262820);--grass:light-dark(#8A8170,#1C1D16);--sun:light-dark(#FAF8F2,#3A3C30);
+--serif:"Instrument Serif",Georgia,serif;--sans:Manrope,system-ui,sans-serif;--r:6px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px;scroll-behavior:smooth}
@@ -276,7 +276,7 @@ input.code{font-size:28px;letter-spacing:.3em;text-align:center;font-variant-num
 /* ===== palette sections: descending a hole, tee to cup ===== */
 .s-fairway{background:var(--bg)}
 .s-bunker{background:light-dark(#CBC1AA,#34352A);--muted:light-dark(#47433A,#C9C3B0);--olive:light-dark(#44473A,#C4C9B0);--line:light-dark(#B3A98F,#4A4B3E);--card:light-dark(#F4F0E6,#2C2E23)}
-.s-green{background:light-dark(#B9BFA3,#2F3328);--muted:light-dark(#3E4134,#C4C9B0);--olive:light-dark(#3E4134,#C4C9B0);--line:light-dark(#9CA388,#454A3B);--card:light-dark(#F2F1E8,#2A2D24)}
+.s-green{background:light-dark(#D6D6C3,#2F3328);--muted:light-dark(#3E4134,#C4C9B0);--olive:light-dark(#3E4134,#C4C9B0);--line:light-dark(#9CA388,#454A3B);--card:light-dark(#F2F1E8,#2A2D24)}
 .s-bark{background:light-dark(#655E4D,#3A3529);color:#E8E3D3;--ink:#E8E3D3;--muted:#DAD4C3;--olive:#E3DED0;--line:rgba(232,227,211,.22)}
 .s-cup{background:light-dark(#2C2E23,#1C1D16);color:#E8E3D3;--ink:#E8E3D3;--muted:#BDB8A6;--olive:#B9BFA3;--line:rgba(232,227,211,.16);--card:#34362B}
 .s-cup .btn{background:#E8E3D3;color:#2C2E23;border-color:#E8E3D3}.s-cup .btn.ghost{background:transparent;color:#E8E3D3}
@@ -347,3 +347,28 @@ footer.site .bigstamp{color:#E8E3D3}
 section.hill,.s-cup{overflow-x:clip}
 @media(min-width:1180px){.herostamp{right:clamp(110px,12vw,240px)}.scanchip{right:110px}}
 .swatches div:nth-child(2){box-shadow:inset 0 0 0 1px rgba(44,46,35,.18)}.swatches div:first-child{box-shadow:inset 0 0 0 1px rgba(44,46,35,.1)}
+
+/* ---- v2: more parchment and sand, quieter and more refined ---- */
+.s-lip{background:light-dark(#E8E3D3,#2A2C22)}
+.s-lip .big4{background:transparent;border-top:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0;gap:0}
+.s-lip .big4 div{background:transparent;padding:34px 22px 30px;border-left:1px solid var(--line)}
+.s-lip .big4 div:first-child{border-left:0;padding-left:0}
+@media(max-width:760px){.s-lip .big4 div:nth-child(3){border-left:0;padding-left:0}.s-lip .big4 div{border-top:1px solid var(--line)}.s-lip .big4 div:nth-child(-n+2){border-top:0}}
+.s-lip .big4 b{color:var(--ink)}
+section.hill::before{top:-22px;height:24px;left:-10%;right:-10%}
+.btn{font-weight:500;letter-spacing:.01em;padding:0 26px;transition:background .25s,color .25s,border-color .25s}
+.btn:active{transform:none}
+.btn.ghost{border-color:color-mix(in srgb,var(--ink) 35%,transparent);color:var(--ink)}
+.bcard{box-shadow:none;transition:border-color .25s}
+.bcard:hover{transform:none;box-shadow:none;border-color:color-mix(in srgb,var(--ink) 40%,transparent)}
+.scanchip{box-shadow:none;border-color:var(--line)}
+.fitem{transition:border-color .25s}.fitem:hover{border-color:color-mix(in srgb,var(--ink) 35%,transparent)}
+h2{letter-spacing:-.015em}
+.hero h1 em,.pagehead h1 em{color:light-dark(#655E4D,#CBC1AA)}
+.stop{font-weight:500;letter-spacing:.02em}
+.hero .stop{max-width:520px}
+.steps{border-color:var(--line);background:var(--line)}
+.step .n{color:light-dark(#8A8170,#B9BFA3)}
+@media(max-width:1099px){.herostamp{display:none}}
+.trio b{font-size:34px}
+.s-bunker .fitem,.s-green .bcard{background:light-dark(#F4F1E8,#2C2E23)}
