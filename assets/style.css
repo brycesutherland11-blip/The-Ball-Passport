@@ -446,3 +446,8 @@ ol.steps{list-style:none;padding:0;margin:0}
 .course-wrap .fitem,.course-wrap .bcard{background:#BFB194;border-color:rgba(44,46,35,.18);color:#2C2E23;--muted:#33362A;--line:rgba(44,46,35,.2)}
 .course-wrap .fitem .meta,.course-wrap .bcard .muted,.course-wrap .bcard .trio span{color:#33362A}
 .course-wrap .bcard .trio b,.course-wrap .bcard h3,.course-wrap .fitem b,.course-wrap .fitem p{color:#1F2119}
+/* v8: step boxes match the tanned cards */
+.course-wrap .step{background:#BFB194;color:#1F2119;--muted:#33362A}
+.course-wrap .step h3{color:#1F2119}
+.course-wrap .step .n{color:#4A4538}
+.course-wrap .steps{background:rgba(44,46,35,.2);border-color:rgba(44,46,35,.2)}
