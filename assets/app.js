@@ -224,6 +224,29 @@ document.body.insertAdjacentHTML('afterbegin', `
   <symbol id="i-store" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M4 9.5 5.5 4h13L20 9.5M4 9.5h16M4 9.5c0 1.7 1.3 3 3 3s3-1.3 3-3c0 1.7 1.3 3 3 3s3-1.3 3-3c0 1.7 1.3 3 3 3"/><path d="M5.5 12.5V20h13v-7.5"/></g></symbol>
 </defs></svg>`);
 
+/* ---------- shared header and footer ---------- */
+const NAV = [['how-it-works.html', 'How it works', 'how'], ['about.html', 'About', 'about']];
+document.addEventListener('DOMContentLoaded', () => {
+  const h = document.querySelector('header.top[data-page]');
+  if (h) {
+    const pg = h.dataset.page;
+    h.innerHTML = `<div class="wrap"><a class="logo" href="./" aria-label="The Ball Passport home"><svg class="stamp" style="color:var(--ink)" aria-hidden="true"><use href="#stamp"/></svg><span>The Ball Passport</span></a>
+      <nav class="main" aria-label="Main">${NAV.map(([href, t, k]) => `<a class="hide-m${pg === k ? ' on' : ''}" href="${href}"${pg === k ? ' aria-current="page"' : ''}>${t}</a>`).join('')}
+      <a class="btn" href="journeys.html"${pg === 'journeys' ? ' aria-current="page"' : ''}>Journeys</a></nav></div>`;
+  }
+  const f = document.querySelector('footer.site');
+  if (f) f.innerHTML = `<div class="wrap"><div class="cols">
+      <div class="foot-brand"><svg class="bigstamp" role="img" aria-label="The Ball Passport stamp logo"><use href="#stamp"/></svg><p class="muted small">Every golf ball has a story. Find it, scan it, leave your mark, and send it on its next adventure.</p></div>
+      <nav aria-label="Footer"><a href="./">Home</a><a href="how-it-works.html">How it works</a><a href="journeys.html">Journeys</a><a href="about.html">About</a></nav>
+    </div><p class="muted small" style="margin-top:28px">Made in Mississauga, Ontario</p></div>`;
+  // gentle reveal on scroll
+  const els = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {rootMargin: '0px 0px -10% 0px'});
+    els.forEach(el => io.observe(el));
+  } else els.forEach(el => el.classList.add('in'));
+});
+
 /* demo banner */
 if (!LIVE) document.addEventListener('DOMContentLoaded', () => {
   const b = document.createElement('div'); b.className = 'demo-banner';
