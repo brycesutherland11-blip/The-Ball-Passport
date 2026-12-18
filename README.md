@@ -17,6 +17,7 @@ A plain website (no build step) for golf balls with QR codes. Anyone who scans a
 | `assets/style.css` | Colours, fonts and layout |
 | `supabase/schema.sql` | Creates the database tables, privacy rules and the first 20 balls |
 | `supabase/002_email_codes_and_admin.sql` | Email confirmation for finds, and admin access |
+| `supabase/003_admin_edits_finds.sql` | Lets admins edit a find from the admin page |
 | `_redirects` | Makes the short `/b/BP-0007` links work on Cloudflare Pages |
 
 Until `config.js` has your Supabase details, the site runs in **demo mode** with sample data saved only in your browser.
@@ -45,7 +46,9 @@ Finders confirm their email with a 6-digit code before a find is saved. Supabase
 7. In **SQL Editor**, run `supabase/002_email_codes_and_admin.sql`, then add yourself as admin:
    `insert into public.admins (email) values ('you@example.com');` (lowercase).
 
-If you ever re-run `schema.sql`, run `002_email_codes_and_admin.sql` again after it.
+Then run `supabase/003_admin_edits_finds.sql` so the Edit button on the admin Finds tab works.
+
+If you ever re-run `schema.sql`, run `002_email_codes_and_admin.sql` and `003_admin_edits_finds.sql` again after it.
 
 Emails sent from a Gmail address can land in spam. Once you own a domain, verify it in Brevo and send from it (for example `hello@yourdomain.com`).
 

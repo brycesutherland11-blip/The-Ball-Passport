@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Admin · The Ball Passport</title>
 <meta name="robots" content="noindex, nofollow">
-<meta name="claude:search" content="Admin page for The Ball Passport. The owner signs in with an email code, then names balls and writes owner messages, adds new balls and courses, and removes unwanted finds.">
+<meta name="claude:search" content="Admin page for The Ball Passport. The owner signs in with an email code, then names balls and writes owner messages, adds new balls and courses, and edits or removes finds.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Manrope:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css">
@@ -28,6 +28,8 @@
 .ok{font-size:13px;color:var(--green);font-weight:600}
 .meta{font-size:13px;color:var(--muted)}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;display:grid;gap:14px;max-width:460px}
+.editf{display:grid;gap:12px;border-top:1px solid var(--line);padding-top:14px;margin-top:4px}
+.editf select.t{min-height:48px}
 .bar2{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 </style>
 </head>
@@ -171,10 +173,62 @@ function drawFinds(){
     <div class="hd"><b>${esc(f.ball_code)} · ${esc(BP.placeName(f, courses))}${f.hole ? ', hole ' + f.hole : ''}</b><span class="meta">${BP.fmtDate(f.created_at)}</span></div>
     <div class="meta">${esc(f.username)} · ${esc(f.email)}${f.lat != null ? ` · <a href="https://www.google.com/maps?q=${f.lat},${f.lon}" target="_blank" rel="noopener">Location</a>` : ''}</div>
     ${f.message ? `<p>“${esc(f.message)}”</p>` : ''}
-    <div class="actions"><button class="btn sm danger" type="button" data-del>Delete find</button><span class="ok" role="status"></span></div>
+    <div class="actions"><button class="btn sm" type="button" data-edit aria-expanded="false">Edit</button><button class="btn sm danger" type="button" data-del>Delete find</button><span class="ok" role="status"></span></div>
   </div>`).join('') : '<p class="muted">No finds yet.</p>';
 }
+function editForm(f){
+  const opts = courses.map(c => `<option value="${esc(c.id)}"${c.id === f.course_id ? ' selected' : ''}>${esc(c.name)}</option>`).join('');
+  return `<form class="editf" novalidate>
+    <div class="grid2">
+      <label class="f">Where<select class="t" name="place_type">
+        <option value="course"${f.place_type === 'course' ? ' selected' : ''}>Golf course</option>
+        <option value="simulator"${f.place_type === 'simulator' ? ' selected' : ''}>Simulator</option>
+        <option value="other"${f.place_type === 'other' ? ' selected' : ''}>Somewhere else</option></select></label>
+      <label class="f" data-course>Course<select class="t" name="course_id">${opts}</select></label>
+      <label class="f" data-place>Place name<input class="t" name="place_name" maxlength="80" value="${esc(f.place_name || '')}" placeholder="Home"></label>
+    </div>
+    <div class="grid2">
+      <label class="f" data-course>Hole (optional)<input class="t" name="hole" type="number" min="1" max="18" inputmode="numeric" value="${f.hole || ''}"></label>
+      <label class="f">Username<input class="t" name="username" maxlength="24" value="${esc(f.username || '')}"></label>
+    </div>
+    <label class="f">Message<textarea class="t" name="message" maxlength="280">${esc(f.message || '')}</textarea></label>
+    ${f.lat != null ? '<label class="chk"><input type="checkbox" name="clearloc">Remove the saved map location</label>' : ''}
+    <div class="actions"><button class="btn sm" type="submit">Save changes</button><button class="linkbtn" type="button" data-cancel>Cancel</button><span class="ok" role="status"></span></div>
+  </form>`;
+}
+const syncPlace = form => {
+  const t = form.elements['place_type'].value;
+  form.querySelectorAll('[data-course]').forEach(x => x.hidden = t !== 'course');
+  form.querySelector('[data-place]').hidden = t === 'course';
+};
+$('#finds').addEventListener('change', e => { const form = e.target.closest('.editf'); if (form && e.target.name === 'place_type') syncPlace(form); });
+$('#finds').addEventListener('submit', async e => {
+  e.preventDefault();
+  const form = e.target, item = form.closest('.item'), id = item.dataset.id, ok = form.querySelector('.ok'), btn = form.querySelector('[type=submit]'), el = form.elements;
+  const t = el['place_type'].value, hole = +el['hole'].value || null, user = el['username'].value.trim(), place = el['place_name'].value.trim();
+  if (user.length < 2) { ok.textContent = 'Username needs at least 2 characters.'; return; }
+  if (t !== 'course' && !place) { ok.textContent = 'Add a place name, like Home.'; return; }
+  if (t === 'course' && hole && (hole < 1 || hole > 18)) { ok.textContent = 'Hole must be 1 to 18.'; return; }
+  const body = {place_type: t, course_id: t === 'course' ? el['course_id'].value : null, place_name: t === 'course' ? null : place,
+    hole: t === 'course' ? hole : null, username: user, message: el['message'].value.trim() || null};
+  if (el['clearloc']?.checked) { body.lat = null; body.lon = null; }
+  btn.disabled = true; ok.textContent = 'Saving…';
+  try {
+    await rest('finds?id=eq.' + encodeURIComponent(id), {method: 'PATCH', auth: true, headers: {Prefer: 'return=representation'}, body: JSON.stringify(body)})
+      .then(r => { if (Array.isArray(r) && !r.length) throw new Error('no permission yet. Run supabase/003_admin_edits_finds.sql'); });
+    Object.assign(finds.find(f => String(f.id) === id), body); drawFinds();
+    const n = $('#finds').querySelector(`[data-id="${id}"] .ok`); if (n) n.textContent = 'Saved';
+  } catch (x) { ok.textContent = 'Not saved: ' + x.message; btn.disabled = false; }
+});
 $('#finds').addEventListener('click', async e => {
+  const ed = e.target.closest('[data-edit]'), cancel = e.target.closest('[data-cancel]');
+  if (ed || cancel) {
+    const item = e.target.closest('.item'), open = item.querySelector('.editf'), eb = item.querySelector('[data-edit]');
+    if (open) { open.remove(); eb.setAttribute('aria-expanded', 'false'); eb.focus(); return; }
+    const f = finds.find(x => String(x.id) === item.dataset.id);
+    eb.closest('.actions').insertAdjacentHTML('beforebegin', editForm(f)); eb.setAttribute('aria-expanded', 'true');
+    const form = item.querySelector('.editf'); syncPlace(form); form.elements['place_type'].focus(); return;
+  }
   const b = e.target.closest('[data-del]'); if (!b) return;
   const item = b.closest('.item'), id = item.dataset.id, ok = item.querySelector('.ok');
   if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Tap again to delete for good'; return; }
