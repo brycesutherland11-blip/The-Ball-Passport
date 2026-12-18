@@ -48,7 +48,7 @@
       <p class="err" id="in-err" role="alert" hidden></p>
     </form>
     <form class="panel" id="f-code" novalidate hidden>
-      <p>Enter the code we sent to <b id="code-to"></b>.</p>
+      <p>Enter the code we sent to <b id="code-to"></b>. If the email has a link instead, tap it and you’ll come back here signed in.</p>
       <label class="f">Code<input class="t code" id="in-code" name="in-code" inputmode="numeric" autocomplete="one-time-code" maxlength="10"></label>
       <button class="btn" type="submit" id="code-go">Sign in</button>
       <p class="err" id="code-err" role="alert" hidden></p>
@@ -115,7 +115,7 @@ $('#f-in').addEventListener('submit', async e => {
   e.preventDefault(); const em = $('#in-email').value.trim(); const err = $('#in-err'); err.hidden = true;
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { err.hidden = false; err.textContent = 'Enter a valid email.'; return; }
   const b = $('#in-go'); b.disabled = true; b.textContent = 'Sending…';
-  try { await auth.sendCode(em); inEmail = em; $('#code-to').textContent = em; $('#f-in').hidden = true; $('#f-code').hidden = false; $('#in-code').focus(); }
+  try { BP.setReturn(); await auth.sendCode(em); inEmail = em; $('#code-to').textContent = em; $('#f-in').hidden = true; $('#f-code').hidden = false; $('#in-code').focus(); }
   catch (x) { err.hidden = false; err.textContent = x.status === 429 ? 'Too many codes asked for. Wait a minute.' : 'Couldn’t send a code: ' + x.message; }
   finally { b.disabled = false; b.textContent = 'Email me a code'; }
 });

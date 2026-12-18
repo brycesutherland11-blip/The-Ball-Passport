@@ -82,7 +82,7 @@
   </form>
   <form class="body" id="codestep" hidden novalidate>
     <div><h2 style="font-size:34px">Check your email</h2>
-    <p class="muted" style="margin-top:8px">We sent a code to <b id="code-email"></b>. Enter it below to confirm your email and log your find. It can take a minute, and it might be in your spam folder.</p></div>
+    <p class="muted" style="margin-top:8px">We sent a code to <b id="code-email"></b>. Enter it below to confirm your email and log your find. If the email has a link instead, tap it and you’ll come back here with your find saved. It can take a minute, and it might be in your spam folder.</p></div>
     <label class="f">Code from the email
       <input class="t code" id="f-code" name="f-code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" aria-describedby="code-err">
       <span class="err" id="code-err" role="alert" hidden></span>
@@ -205,6 +205,7 @@ const save = async () => {
     await BP.addFind(pending);
     BP.remember.set({user: pending.username, email: BP.auth.email()});
     finds = await BP.finds(ball.code);
+    try { localStorage.removeItem(PKEY); } catch {}
     showResult(pending); pending = null;
   } catch (err) {
     form.hidden = false; codestep.hidden = true;
@@ -214,7 +215,10 @@ const save = async () => {
   } finally { btn.disabled = false; btn.textContent = 'Log my find'; }
 };
 
+const PKEY = 'bp-pending';
 const sendCode = async (email) => {
+  BP.setReturn();
+  try { localStorage.setItem(PKEY, JSON.stringify({row: pending, t: Date.now()})); } catch {}
   await BP.auth.sendCode(email);
   pendingEmail = email; $('#code-email').textContent = email;
   form.hidden = true; codestep.hidden = false; $('#sheet-title').textContent = 'Confirm your email';
@@ -292,6 +296,11 @@ function showResult(row) {
     finds = await BP.finds(code);
     $('#f-course').innerHTML = courses.map(c => `<option value="${esc(c.id)}">${esc(c.name)}${c.city ? ' · ' + esc(c.city) : ''}</option>`).join('') + '<option value="_other">Another course</option>';
     render(false);
+    // Came back from an email link with a find waiting? Finish logging it.
+    let p = null; try { p = JSON.parse(localStorage.getItem(PKEY) || 'null'); } catch {}
+    if (p && p.row && p.row.ball_code === ball.code && Date.now() - p.t < 36e5 && BP.auth.email()) {
+      pending = p.row; openSheet(); form.hidden = true; await save();
+    }
   } catch (e) {
     showState('Out of bounds', 'We couldn’t load this ball. Check your signal and refresh the page.');
   }

@@ -167,6 +167,23 @@ const BP = {
 };
 window.BP = BP;
 
+/* ---------- arriving from an email sign-in link ---------- */
+// If the email holds a link instead of a code, Supabase sends people back with the session in the URL hash.
+if (LIVE && /access_token=/.test(location.hash)) {
+  const h = new URLSearchParams(location.hash.slice(1));
+  history.replaceState(null, '', location.pathname + location.search);
+  (async () => {
+    try {
+      const v = keep({access_token: h.get('access_token'), refresh_token: h.get('refresh_token'), expires_in: +h.get('expires_in') || 3600, expires_at: +h.get('expires_at') || 0});
+      const r = await fetch(base() + '/auth/v1/user', {headers: {apikey: CFG.supabaseKey, Authorization: 'Bearer ' + v.access_token}});
+      const u = await r.json(); v.email = (u.email || '').toLowerCase(); sess.set(v);
+    } catch {}
+    let back = null; try { back = JSON.parse(localStorage.getItem('bp-return') || 'null'); localStorage.removeItem('bp-return'); } catch {}
+    if (back && Date.now() - back.t < 36e5 && back.url !== location.href) location.replace(back.url); else location.reload();
+  })();
+}
+BP.setReturn = () => { try { localStorage.setItem('bp-return', JSON.stringify({url: location.href.split('#')[0], t: Date.now()})); } catch {} };
+
 /* ---------- shared SVG symbols ---------- */
 document.body.insertAdjacentHTML('afterbegin', `
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
