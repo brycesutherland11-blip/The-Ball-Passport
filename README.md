@@ -30,7 +30,12 @@ Until `config.js` has your Supabase details, the site runs in **demo mode** with
 
 Free projects pause after about a week with no visits. If that happens, open the Supabase dashboard and click **Restore**.
 
-### 2. Hosting: Cloudflare Pages
+### 2. Hosting: Cloudflare (Workers)
+1. In Cloudflare, go to **Workers & Pages → Create → Import a repository** and choose this repo.
+2. Leave the build command empty and keep the deploy command as `npx wrangler deploy`. Click **Deploy**.
+3. `wrangler.jsonc` tells Cloudflare to serve the files as a static site. `.assetsignore` keeps the database script and README off the live site.
+
+#### Alternative: Cloudflare Pages
 1. Sign up at https://dash.cloudflare.com/sign-up.
 2. Go to **Workers & Pages → Create → Pages → Connect to Git**, and choose this repository.
 3. Framework preset: **None**. Build command: leave it empty. Build output directory: `/`.

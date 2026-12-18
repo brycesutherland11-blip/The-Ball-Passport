@@ -1,0 +1,10 @@
+// Deploys the site as a static Cloudflare Worker. No build step.
+{
+  "name": "the-ball-passport",
+  "compatibility_date": "2025-09-01",
+  "assets": {
+    "directory": ".",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}
